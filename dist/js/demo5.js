@@ -36,7 +36,8 @@ function flaggedPills(record) {
     .map((factor) => `<span class="factor-flag">${esc(factorLabels[factor.key])}</span>`).join('');
 }
 
-function compareRecords(a, b) {
+function compareRecords(a, b, sortMode = 'priority') {
+  if (sortMode === 'due') return dateOrdinal(a.due_date) - dateOrdinal(b.due_date) || a.rfi_id.localeCompare(b.rfi_id);
   const aCategory = categoryFor(a);
   const bCategory = categoryFor(b);
   const rankDiff = (priorityRank[aCategory] ?? 4) - (priorityRank[bCategory] ?? 4);
@@ -49,12 +50,10 @@ function compareRecords(a, b) {
 }
 
 function card(record, reviewed = false) {
-  const evaluation = evaluationFor(record);
   const category = categoryFor(record);
   const completedClass = reviewed ? 'reviewed' : category;
   const priority = reviewed ? 'Reviewed' : priorityText(category);
   const dueClass = !record.due_date ? 'no-date' : dueIsPast(record) ? 'overdue' : '';
-  const confidence = evaluation?.confidence == null ? '' : `<span class="confidence">${Math.round(evaluation.confidence * 100)}% confidence</span>`;
   const meta = `<span class="due-pill ${dueClass}">${esc(dueLabel(record))}</span><span class="priority-pill ${esc(completedClass)}"><i class="priority-dot ${esc(completedClass)}"></i>${esc(priority)}</span>`;
   if (reviewed) {
     return `<button class="done-card${highlightedId === record.rfi_id ? ' is-highlighted' : ''}" type="button" data-id="${esc(record.rfi_id)}" aria-label="Open reviewed RFI ${esc(record.rfi_id)}">
@@ -62,7 +61,7 @@ function card(record, reviewed = false) {
     </button>`;
   }
   return `<button class="rfi-card${highlightedId === record.rfi_id ? ' is-highlighted' : ''}" type="button" draggable="true" data-id="${esc(record.rfi_id)}" aria-label="Open RFI ${esc(record.rfi_id)} details. ${esc(priority)} priority. ${esc(dueLabel(record))}">
-    <span class="grip" aria-hidden="true">⠿</span><span class="card-copy"><span class="card-id">${esc(record.rfi_id)}</span><span class="card-title">${esc(record.title)}</span><span class="card-meta">${meta}</span><span class="factor-flags">${flaggedPills(record)}</span></span>${confidence ? `<span class="priority-side">${confidence}</span>` : ''}
+    <span class="grip" aria-hidden="true">⠿</span><span class="card-copy"><span class="card-id">${esc(record.rfi_id)}</span><span class="card-title">${esc(record.title)}</span><span class="card-meta">${meta}</span><span class="factor-flags">${flaggedPills(record)}</span></span>
   </button>`;
 }
 
@@ -133,17 +132,77 @@ function renderTimeline() {
 
 function render() {
   const query = $('search').value.trim().toLocaleLowerCase();
-  const matches = (record) => `${record.rfi_id} ${record.title}`.toLocaleLowerCase().includes(query);
-  const open = records.filter((record) => !state[record.rfi_id]?.reviewed_at).sort(compareRecords);
-  const done = records.filter((record) => state[record.rfi_id]?.reviewed_at).sort(compareRecords);
-  $('today-list').innerHTML = open.filter(matches).map((record) => card(record)).join('') || '<p class="empty-note">No matching RFIs need review.</p>';
-  $('done-list').innerHTML = done.filter(matches).map((record) => card(record, true)).join('') || '<p class="empty-note">No RFIs have been marked reviewed.</p>';
-  $('open-count').textContent = `${open.length} ${open.length === 1 ? 'RFI' : 'RFIs'}`;
+  const impact = selectedFilter('impact-filter');
+  const priorityFilter = selectedFilter('priority-filter');
+  const sortMode = selectedFilter('sort-mode');
+  const matches = (record) => {
+    if (!`${record.rfi_id} ${record.title}`.toLocaleLowerCase().includes(query)) return false;
+    if (priorityFilter !== 'all' && categoryFor(record) !== priorityFilter) return false;
+    if (impact === 'all') return true;
+    const detected = currentFlags(record).filter((factor) => factor.status !== 'not_stated');
+    return impact === 'none' ? detected.length === 0 : detected.some((factor) => factor.key === impact);
+  };
+  const open = records.filter((record) => !state[record.rfi_id]?.reviewed_at).sort((a, b) => compareRecords(a, b, sortMode));
+  const done = records.filter((record) => state[record.rfi_id]?.reviewed_at).sort((a, b) => compareRecords(a, b, sortMode));
+  const visibleOpen = open.filter(matches);
+  const visibleDone = done.filter(matches);
+  $('today-list').innerHTML = visibleOpen.map((record) => card(record)).join('') || '<p class="empty-note">No RFIs match these search and impact filters.</p>';
+  $('done-list').innerHTML = visibleDone.map((record) => card(record, true)).join('') || '<p class="empty-note">No reviewed RFIs match these filters.</p>';
+  const filtered = Boolean(query) || priorityFilter !== 'all' || impact !== 'all';
+  $('open-count').textContent = filtered
+    ? `${visibleOpen.length} of ${open.length} ${open.length === 1 ? 'RFI' : 'RFIs'}`
+    : `${open.length} ${open.length === 1 ? 'RFI' : 'RFIs'}`;
   $('reviewed-count').textContent = `${done.length} ${done.length === 1 ? 'RFI' : 'RFIs'}`;
+  updateFilterButton();
   renderTimeline();
 }
 
 function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function selectedFilter(name) {
+  return document.querySelector(`input[name="${name}"]:checked`)?.value || (name === 'sort-mode' ? 'priority' : 'all');
+}
+
+function setFilter(name, value) {
+  const option = document.querySelector(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+  if (option) option.checked = true;
+}
+
+function updateFilterButton() {
+  const active = [selectedFilter('priority-filter') !== 'all', selectedFilter('impact-filter') !== 'all', selectedFilter('sort-mode') !== 'priority'].filter(Boolean).length;
+  $('active-filter-count').hidden = active === 0;
+  $('active-filter-count').textContent = String(active);
+  $('open-filters').classList.toggle('has-active-filters', active > 0);
+  $('open-filters').setAttribute('aria-label', active ? `Open filters, ${active} active` : 'Open filters');
+}
+
+function openFilters() {
+  const sidebar = $('filter-sidebar');
+  $('filter-backdrop').hidden = false;
+  sidebar.removeAttribute('inert');
+  sidebar.setAttribute('aria-hidden', 'false');
+  document.querySelector('.site-header').inert = true;
+  document.querySelector('main').inert = true;
+  document.body.classList.add('filters-open');
+  $('open-filters').setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => {
+    sidebar.classList.add('is-open');
+    sidebar.querySelector('input:checked')?.focus();
+  });
+}
+
+function closeFilters(restoreFocus = true) {
+  const sidebar = $('filter-sidebar');
+  sidebar.classList.remove('is-open');
+  sidebar.setAttribute('aria-hidden', 'true');
+  sidebar.setAttribute('inert', '');
+  $('filter-backdrop').hidden = true;
+  document.querySelector('.site-header').inert = false;
+  document.querySelector('main').inert = false;
+  document.body.classList.remove('filters-open');
+  $('open-filters').setAttribute('aria-expanded', 'false');
+  if (restoreFocus) $('open-filters').focus();
+}
 
 function impactPills(factors) {
   return factors.map((factor) => `<span class="impact-pill${factor.status === 'not_stated' ? '' : ' is-found'}">${esc(factorLabels[factor.key])} · ${factor.status === 'not_stated' ? 'not stated' : 'found'}</span>`).join('');
@@ -202,7 +261,7 @@ async function classify(record, button = $('classify')) {
     persist();
     render();
     showDetails(record.rfi_id);
-    say(`${record.rfi_id} evaluated by Jev. The queue is sorted by priority, then due date.`);
+    say(`${record.rfi_id} evaluated by Jev. The queue has been updated.`);
   } catch (error) {
     $('detail-status').textContent = `Evaluation failed: ${error.message}`;
   } finally {
@@ -227,7 +286,7 @@ async function evaluatePending() {
       if (/limit|429/i.test(error.message)) break;
     }
   }
-  say('Automatic evaluation complete. Sorted by priority, then due date.');
+  say('Automatic evaluation complete.');
 }
 
 function reorderWithinPriority(sourceId, targetId, afterTarget = false) {
@@ -250,6 +309,8 @@ document.addEventListener('click', (event) => {
   if (dot) {
     highlightedId = dot.dataset.id;
     $('search').value = '';
+    setFilter('priority-filter', 'all');
+    setFilter('impact-filter', 'all');
     render();
     const row = document.querySelector(`[data-id="${CSS.escape(highlightedId)}"].rfi-card, [data-id="${CSS.escape(highlightedId)}"].done-card`);
     row?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -290,7 +351,26 @@ document.addEventListener('drop', (event) => {
 });
 
 $('search').addEventListener('input', render);
+document.querySelectorAll('#filter-sidebar input[type="radio"]').forEach((input) => input.addEventListener('change', render));
+$('open-filters').addEventListener('click', openFilters);
+$('close-filters').addEventListener('click', () => closeFilters());
+$('filter-backdrop').addEventListener('click', () => closeFilters());
+$('apply-filters').addEventListener('click', () => closeFilters());
+$('clear-filters').addEventListener('click', () => {
+  setFilter('priority-filter', 'all');
+  setFilter('impact-filter', 'all');
+  setFilter('sort-mode', 'priority');
+  $('search').value = '';
+  render();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && $('open-filters').getAttribute('aria-expanded') === 'true') closeFilters();
+});
 $('close').addEventListener('click', () => $('detail').close());
+$('detail').addEventListener('click', (event) => {
+  const bounds = $('detail').getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) $('detail').close();
+});
 $('save-note').addEventListener('click', () => {
   state[activeId] ??= {};
   state[activeId].note = $('note').value.trim();

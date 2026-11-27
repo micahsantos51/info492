@@ -17,10 +17,13 @@
   </header>
   <main>
     <section class="page-heading">
-      <div><p class="eyebrow">DEMO 05 / TEST WORKSPACE</p><h1>RFI Review</h1><p class="subtitle">All RFIs are sorted by priority, then due date.</p></div>
-      <label class="search-label">Search<input id="search" type="search" placeholder="RFI ID or title"></label>
+      <div><p class="eyebrow">DEMO 05 / TEST WORKSPACE</p><h1>RFI Review</h1><p class="subtitle">Review Jev’s priorities, inspect evidence, and update each RFI.</p></div>
     </section>
     <p class="disclosure">This public demo uses the sample set in answerTest.json. Notes, classifications, and review status are saved in this browser.</p>
+    <section class="how-it-works" aria-label="How RFI evaluations work">
+      <p><strong>All RFIs are sorted by priority, then due date.</strong> Jev evaluates cost, schedule, work, and safety/compliance evidence alongside due-date context. Impact pills mark explicit statements; open an RFI to see supporting text, confidence, and reclassification controls.</p>
+      <p>High, mid, and low priorities appear dark red, red, and light red. Reviewed RFIs appear light blue on the timeline. Choose a dot to jump to its RFI.</p>
+    </section>
     <div class="status-line"><span id="connection-dot" class="status-dot offline" aria-hidden="true"></span><p id="status" role="status" aria-live="polite">Loading records…</p></div>
 
     <section class="timeline" aria-labelledby="timeline-title">
@@ -36,8 +39,15 @@
 
     <div class="board">
       <section class="lane today-lane" aria-labelledby="today-title">
-        <div class="lane-heading"><div><h2 id="today-title">Today</h2><span id="open-count" class="count">0 RFIs</span></div><span class="sort-hint">Priority first · due date within each level</span></div>
+        <div class="lane-heading list-heading"><div class="list-title"><h2 id="today-title">RFI List</h2><span id="open-count" class="count">0 RFIs</span></div></div>
         <p class="lane-description">The complete open RFI queue, including items due later.</p>
+        <div class="search-tools">
+          <button id="open-filters" class="filter-trigger" type="button" aria-label="Open filters" aria-controls="filter-sidebar" aria-expanded="false">
+            <svg class="filter-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16l-6.5 7.2v5.1l-3 1.7v-6.8L4 5Z" /></svg>
+            <span>Filters</span><span id="active-filter-count" class="active-filter-count" hidden></span>
+          </button>
+          <input id="search" type="search" placeholder="Search RFI ID or title" aria-label="Search RFI ID or title">
+        </div>
         <div id="today-list" class="rfi-list" aria-label="All open RFIs, sorted by priority then due date" aria-live="polite"></div>
       </section>
       <section class="lane done-lane" aria-labelledby="done-title">
@@ -48,6 +58,37 @@
     </div>
     <footer>Sample data from answerTest.json · test changes stay in this browser</footer>
   </main>
+
+  <button id="filter-backdrop" class="filter-backdrop" type="button" aria-label="Close filters" tabindex="-1" hidden></button>
+  <aside id="filter-sidebar" class="filter-sidebar" role="dialog" aria-modal="true" aria-labelledby="filter-title" aria-hidden="true" inert>
+    <div class="filter-sidebar-head"><div><p class="eyebrow">RFI LIST</p><h2 id="filter-title">Filters</h2></div><button id="close-filters" class="icon-close" type="button" aria-label="Close filters">×</button></div>
+    <div class="filter-sidebar-body">
+      <fieldset class="filter-group">
+        <legend>Priority</legend>
+        <label class="filter-choice"><input type="radio" name="priority-filter" value="all" checked><span>All priorities</span></label>
+        <label class="filter-choice"><input type="radio" name="priority-filter" value="high"><span><i class="priority-dot high"></i>High</span></label>
+        <label class="filter-choice"><input type="radio" name="priority-filter" value="mid"><span><i class="priority-dot mid"></i>Mid</span></label>
+        <label class="filter-choice"><input type="radio" name="priority-filter" value="low"><span><i class="priority-dot low"></i>Low</span></label>
+        <label class="filter-choice"><input type="radio" name="priority-filter" value="lacking_info"><span>Lacking information</span></label>
+        <label class="filter-choice"><input type="radio" name="priority-filter" value="pending"><span>Not evaluated</span></label>
+      </fieldset>
+      <fieldset class="filter-group">
+        <legend>Impact flags</legend>
+        <label class="filter-choice"><input type="radio" name="impact-filter" value="all" checked><span>Any impact flag</span></label>
+        <label class="filter-choice"><input type="radio" name="impact-filter" value="cost"><span>Cost impact</span></label>
+        <label class="filter-choice"><input type="radio" name="impact-filter" value="schedule"><span>Schedule impact</span></label>
+        <label class="filter-choice"><input type="radio" name="impact-filter" value="work"><span>Work impact</span></label>
+        <label class="filter-choice"><input type="radio" name="impact-filter" value="safety"><span>Safety / compliance</span></label>
+        <label class="filter-choice"><input type="radio" name="impact-filter" value="none"><span>No impact flags detected</span></label>
+      </fieldset>
+      <fieldset class="filter-group">
+        <legend>Sort order</legend>
+        <label class="filter-choice"><input type="radio" name="sort-mode" value="priority" checked><span>Priority, then due date</span></label>
+        <label class="filter-choice"><input type="radio" name="sort-mode" value="due"><span>Due date only</span></label>
+      </fieldset>
+    </div>
+    <div class="filter-sidebar-foot"><button id="clear-filters" class="clear-filters" type="button">Clear filters</button><button id="apply-filters" class="primary" type="button">Done</button></div>
+  </aside>
 
   <dialog id="detail" class="detail-dialog" aria-labelledby="detail-title">
     <div class="dialog-head"><div><p id="detail-id" class="detail-id"></p><h2 id="detail-title"></h2></div><button id="close" type="button">Close</button></div>
