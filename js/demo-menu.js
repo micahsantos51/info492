@@ -4,6 +4,7 @@ export function initDemoMenus(root = document) {
     const trigger = host.querySelector("button"),
       panel = host.querySelector("[data-demo-panel]");
     let timer,
+      mouseHoverOpen = false,
       keyboardOpen = false;
     const links = () => [...panel.querySelectorAll("a")];
     const setOpen = (open) => {
@@ -14,20 +15,25 @@ export function initDemoMenus(root = document) {
     };
     host.addEventListener("pointerenter", (e) => {
       if (e.pointerType === "mouse") {
+        mouseHoverOpen = true;
         keyboardOpen = false;
         setOpen(true);
       }
     });
     host.addEventListener("pointerleave", (e) => {
-      if (e.pointerType === "mouse" && !keyboardOpen)
+      if (e.pointerType === "mouse" && !keyboardOpen) {
+        mouseHoverOpen = false;
         timer = setTimeout(() => {
           if (panel.contains(root.activeElement)) trigger.focus();
           setOpen(false);
         }, 150);
+      }
     });
     trigger.addEventListener("click", (e) => {
       keyboardOpen = e.detail === 0;
-      setOpen(panel.hidden);
+      const keepMouseMenuOpen = e.detail > 0 && mouseHoverOpen;
+      mouseHoverOpen = false;
+      setOpen(keepMouseMenuOpen || panel.hidden);
     });
     host.addEventListener("focusout", () =>
       setTimeout(() => {

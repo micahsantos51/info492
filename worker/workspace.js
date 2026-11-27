@@ -89,7 +89,7 @@ async function register(input, env) {
   if (!validEmail(email)) throw fail(400, "Enter a valid email address.");
   if (typeof input.password !== "string" || !input.password.length) throw fail(400, "Enter a password.");
   if (!String(input.name || "").trim()) throw fail(400, "Enter your name.");
-  if (!["responder", "checker"].includes(input.role)) throw fail(400, "RFI submitter accounts are no longer supported.");
+  if (!["submitter", "responder", "checker"].includes(input.role)) throw fail(400, "Choose a supported workspace role.");
   const existing = await env.WORKSPACE_DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   if (existing) throw fail(409, "An account already exists for this email.");
   const user = { id:id(), email, name:String(input.name).trim(), role:input.role, projectId:"East Link · Station Systems", salt:randomBytes(16).toString("hex"), createdAt:new Date().toISOString() };
@@ -119,7 +119,7 @@ async function login(input, env) {
 }
 
 async function createRfi(input, user, env) {
-  throw fail(403, "RFI submission is not part of this review app.");
+  if (user.role !== "submitter") throw fail(403, "Only senders can create RFIs.");
   const errors = validateRfi(input);
   if (errors.length) throw fail(400, errors.join(" "));
   const rfi = { id:id(), projectId:user.projectId || "East Link · Station Systems", senderId:user.id, senderEmail:user.email, senderName:user.name, recipientEmail:normalizeEmail(input.recipientEmail), title:input.title.trim(), location:input.location.trim(), reference:input.reference.trim(), question:input.question.trim(), due:input.due, status:input.send ? "submitted" : "draft", history:[{author:user.name,at:new Date().toISOString(),text:input.send ? "RFI sent." : "Draft created."}] };
