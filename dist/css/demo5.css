@@ -67,3 +67,12 @@
 body.filters-open{overflow:hidden}
 @media(max-width:650px){.search-tools{margin-top:7px}.search-tools input{height:40px}.filter-sidebar{width:min(340px,88vw)}}
 @media(prefers-reduced-motion:reduce){.filter-sidebar{transition:none}}
+.search-tools input{padding:10px 12px;border-radius:6px;font-size:.82rem;box-shadow:0 1px 2px #18375608}
+.search-tools input::placeholder{color:#7a8da2}
+.search-tools input:focus{border-color:#8dabdf;outline:3px solid #679df133;outline-offset:1px}
+.rfi-card,.rfi-card *{box-sizing:border-box;min-width:0}
+.rfi-card .card-copy{max-width:100%;overflow-wrap:anywhere}
+.rfi-card .card-meta,.rfi-card .factor-flags{width:100%;max-width:100%}
+.rfi-card .card-meta>*{min-width:0;max-width:100%}
+.rfi-card .priority-pill{white-space:normal;overflow-wrap:anywhere}
+.rfi-card .factor-flag{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}

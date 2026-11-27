@@ -218,7 +218,7 @@ function showDetails(id) {
   $('detail-id').textContent = record.rfi_id;
   $('detail-title').textContent = record.title;
   $('detail-body').innerHTML = `
-    <div class="detail-field"><span class="field-label">Priority</span><span class="priority-pill ${esc(reviewedAt ? 'reviewed' : categoryFor(record))}"><i class="priority-dot ${esc(reviewedAt ? 'reviewed' : categoryFor(record))}"></i>${esc(reviewedAt ? 'Reviewed' : priorityText(categoryFor(record)))}${evaluation?.confidence != null ? ` · ${Math.round(evaluation.confidence * 100)}% confidence` : ''}</span></div>
+    <div class="detail-field"><span class="field-label">Priority</span><span class="priority-pill ${esc(reviewedAt ? 'reviewed' : categoryFor(record))}"><i class="priority-dot ${esc(reviewedAt ? 'reviewed' : categoryFor(record))}"></i>${esc(reviewedAt ? 'Reviewed' : priorityText(categoryFor(record)))}</span></div>
     <div class="detail-field"><span class="field-label">Due date</span><span class="due-pill ${dueIsPast(record) ? 'overdue' : ''}">${esc(record.due_date || 'Not provided')}</span></div>
     <div class="detail-field"><span class="field-label">Submitted</span><span class="detail-value">${esc(record.submitted_date || 'Not provided')}</span></div>
     <div class="detail-field"><span class="field-label">Project</span><span class="detail-value">${esc(record.package_id || 'Not provided')}</span></div>
