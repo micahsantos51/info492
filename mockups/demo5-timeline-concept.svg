@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1980" viewBox="0 0 1600 1980" role="img" aria-labelledby="title desc">
+  <title id="title">Demo 5 timeline and review cards mockup</title>
+  <desc id="desc">A desktop RFI review concept with a horizontally scrollable priority timeline, a large Today queue, a smaller Done Today list, and a vertically stacked RFI details state.</desc>
+  <defs>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#173451" flood-opacity=".08"/></filter>
+    <style>
+      text{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#183756}
+      .muted{fill:#6d8298}.tiny{font-size:12px}.small{font-size:14px}.body{font-size:16px}.section{font-size:20px;font-weight:700}.title{font-size:34px;font-weight:700;letter-spacing:-1px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.6px;fill:#6c8197}.cardtitle{font-size:15px;font-weight:700}.id{font-size:11px;font-weight:700;letter-spacing:.5px;fill:#60758a}
+    </style>
+  </defs>
+  <rect width="1600" height="1820" fill="#f4f7fb"/>
+
+  <!-- Site header -->
+  <rect x="0" y="0" width="1600" height="88" fill="#fff"/>
+  <path d="M0 87.5H1600" stroke="#dce6f3"/>
+  <text x="66" y="52" font-size="22" font-weight="700">INFO 492 <tspan fill="#2465dd">·</tspan> Team 1</text>
+  <rect x="460" y="22" width="142" height="44" rx="9" fill="#eef4fc" stroke="#dce6f3"/>
+  <text x="482" y="49" class="small" font-weight="700" fill="#2059ad">Demo Menu⌄</text>
+  <text x="642" y="50" class="small muted">The research</text><text x="780" y="50" class="small muted">Experiments</text><text x="926" y="50" class="small muted">Our team</text>
+  <rect x="1382" y="25" width="150" height="38" rx="19" fill="#e9f5ed"/>
+  <circle cx="1401" cy="44" r="5" fill="#34845a"/><text x="1414" y="49" class="tiny" font-weight="700" fill="#2b704a">JEV READY</text>
+
+  <!-- Page heading -->
+  <text x="66" y="131" class="eyebrow">DEMO 05 / TEST WORKSPACE</text>
+  <text x="66" y="176" class="title">RFI Review</text>
+  <text x="66" y="205" class="small muted">Priority first, due date next. Select a card to see its details.</text>
+  <rect x="1345" y="140" width="187" height="42" rx="8" fill="#2465dd"/>
+  <text x="1381" y="166" class="small" font-weight="700" fill="#fff">+ Add test RFI</text>
+
+  <!-- Timeline card -->
+  <rect x="64" y="232" width="1472" height="300" rx="14" fill="#fff" stroke="#dce6f3" filter="url(#shadow)"/>
+  <text x="92" y="270" class="eyebrow">UPCOMING RFI TIMELINE</text>
+  <text x="92" y="298" class="small muted">Dots show each due-date item; green marks reviewed. Scroll horizontally to browse dates.</text>
+  <g transform="translate(1010 252)">
+    <circle cx="6" cy="6" r="6" fill="#c63f32"/><text x="19" y="11" class="tiny">High</text>
+    <circle cx="85" cy="6" r="6" fill="#dc9b17"/><text x="98" y="11" class="tiny">Mid</text>
+    <circle cx="157" cy="6" r="6" fill="#8191a4"/><text x="170" y="11" class="tiny">Low</text>
+    <circle cx="234" cy="6" r="6" fill="#34845a"/><text x="247" y="11" class="tiny">Reviewed</text>
+  </g>
+  <rect x="92" y="321" width="1380" height="166" rx="9" fill="#f8fafd" stroke="#e5edf6"/>
+  <!-- date columns -->
+  <g text-anchor="middle">
+    <rect x="100" y="329" width="92" height="150" rx="8" fill="#eaf2ff"/>
+    <text x="146" y="353" class="tiny" font-weight="700" fill="#2465dd">TODAY</text><text x="146" y="375" class="small" font-weight="700">Nov 27</text>
+    <circle cx="146" cy="400" r="7" fill="#c63f32"/><circle cx="146" cy="419" r="7" fill="#dc9b17"/><circle cx="146" cy="438" r="7" fill="#c63f32"/><circle cx="146" cy="457" r="7" fill="#8191a4"/>
+    <text x="242" y="375" class="small" font-weight="600">Nov 28</text><circle cx="242" cy="402" r="7" fill="#dc9b17"/><circle cx="242" cy="421" r="7" fill="#c63f32"/>
+    <text x="338" y="375" class="small" font-weight="600">Nov 29</text><circle cx="338" cy="402" r="7" fill="#c63f32"/>
+    <text x="434" y="375" class="small" font-weight="600">Nov 30</text><circle cx="434" cy="402" r="7" fill="#dc9b17"/><circle cx="434" cy="421" r="7" fill="#dc9b17"/><circle cx="434" cy="440" r="7" fill="#8191a4"/>
+    <text x="530" y="375" class="small" font-weight="600">Dec 1</text><circle cx="530" cy="402" r="7" fill="#34845a"/><circle cx="530" cy="421" r="7" fill="#dc9b17"/>
+    <text x="626" y="375" class="small" font-weight="600">Dec 2</text><circle cx="626" cy="402" r="7" fill="#8191a4"/>
+    <text x="722" y="375" class="small" font-weight="600">Dec 3</text><circle cx="722" cy="402" r="7" fill="#c63f32"/><circle cx="722" cy="421" r="7" fill="#dc9b17"/>
+    <text x="818" y="375" class="small" font-weight="600">Dec 4</text><circle cx="818" cy="402" r="7" fill="#8191a4"/>
+    <text x="914" y="375" class="small" font-weight="600">Dec 5</text><circle cx="914" cy="402" r="7" fill="#c63f32"/><circle cx="914" cy="421" r="7" fill="#dc9b17"/><circle cx="914" cy="440" r="7" fill="#dc9b17"/>
+    <text x="1010" y="375" class="small" font-weight="600">Dec 6</text><circle cx="1010" cy="402" r="7" fill="#8191a4"/>
+    <text x="1106" y="375" class="small" font-weight="600">Dec 7</text><circle cx="1106" cy="402" r="7" fill="#34845a"/>
+    <text x="1202" y="375" class="small" font-weight="600">Dec 8</text><circle cx="1202" cy="402" r="7" fill="#c63f32"/>
+    <text x="1298" y="375" class="small" font-weight="600">Dec 9</text><circle cx="1298" cy="402" r="7" fill="#dc9b17"/><circle cx="1298" cy="421" r="7" fill="#8191a4"/>
+    <text x="1394" y="375" class="small" font-weight="600">Dec 10</text><circle cx="1394" cy="402" r="7" fill="#c63f32"/>
+  </g>
+  <rect x="105" y="502" width="1350" height="4" rx="2" fill="#dfe7f0"/><rect x="105" y="502" width="620" height="4" rx="2" fill="#6794d8"/><rect x="430" y="498" width="250" height="12" rx="6" fill="#91add2"/>
+  <circle cx="96" cy="403" r="18" fill="#fff" stroke="#dce6f3"/><text x="90" y="408" class="body" fill="#526982">‹</text>
+  <circle cx="1504" cy="403" r="18" fill="#fff" stroke="#dce6f3"/><text x="1498" y="408" class="body" fill="#526982">›</text>
+
+  <!-- Board headers -->
+  <text x="66" y="579" class="section">Today</text><rect x="144" y="554" width="84" height="28" rx="14" fill="#edf4ff"/><text x="163" y="573" class="tiny" font-weight="700" fill="#245cab">6 RFIs</text>
+  <text x="1005" y="579" class="section">Done today</text><rect x="1144" y="554" width="44" height="28" rx="14" fill="#e8f4ec"/><text x="1160" y="573" class="tiny" font-weight="700" fill="#287248">3</text>
+
+  <!-- large Today panel -->
+  <rect x="64" y="600" width="914" height="518" rx="14" fill="#fff" stroke="#dce6f3" filter="url(#shadow)"/>
+  <text x="91" y="633" class="tiny muted">HIGH PRIORITY · EARLIEST DUE FIRST</text>
+  <g>
+    <rect x="84" y="650" width="874" height="130" rx="10" fill="#fff" stroke="#e1e9f2"/>
+    <text x="91" y="708" font-size="18" fill="#8ba0b8">⠿</text><text x="112" y="676" class="id">RFI · R200-CRE-06678</text><text x="112" y="705" class="cardtitle">E31 Switchboard NEMA Rating</text>
+    <text x="112" y="731" class="small muted">Conflicting enclosure requirements affect active procurement.</text>
+    <rect x="112" y="746" width="115" height="23" rx="11" fill="#fff0ed"/><circle cx="126" cy="757" r="4.5" fill="#c63f32"/><text x="137" y="761" class="tiny" font-weight="700" fill="#9f332b">HIGH PRIORITY</text>
+    <text x="240" y="762" class="tiny muted">Due Nov 28</text><rect x="790" y="720" width="141" height="38" rx="7" fill="#f2f6fc"/><text x="824" y="744" class="small" font-weight="700" fill="#285da2">Open details →</text>
+    <path d="M110 787H930" stroke="#2465dd" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="787" r="5" fill="#2465dd"/><text x="800" y="783" class="tiny" font-weight="700" fill="#2465dd">DROP TO REORDER</text>
+    <rect x="84" y="794" width="874" height="130" rx="10" fill="#fff" stroke="#e1e9f2"/>
+    <text x="91" y="852" font-size="18" fill="#8ba0b8">⠿</text><text x="112" y="820" class="id">RFI · R200-CRE-16966</text><text x="112" y="849" class="cardtitle">DTS Joint Layout Concerns</text>
+    <text x="112" y="875" class="small muted">Cracking is reported at the existing plaza joint layout.</text>
+    <rect x="112" y="890" width="115" height="23" rx="11" fill="#fff0ed"/><circle cx="126" cy="901" r="4.5" fill="#c63f32"/><text x="137" y="905" class="tiny" font-weight="700" fill="#9f332b">HIGH PRIORITY</text>
+    <text x="240" y="906" class="tiny muted">Due Dec 3</text><rect x="790" y="864" width="141" height="38" rx="7" fill="#f2f6fc"/><text x="824" y="888" class="small" font-weight="700" fill="#285da2">Open details →</text>
+    <text x="94" y="959" class="tiny muted">MID PRIORITY · THEN LOW PRIORITY</text>
+    <rect x="84" y="974" width="874" height="118" rx="10" fill="#fff" stroke="#e1e9f2"/>
+    <text x="104" y="1000" class="id">RFI · R200-CRE-08222</text><text x="104" y="1029" class="cardtitle">Back Flow Preventer and Dual Check Valve</text>
+    <text x="104" y="1055" class="small muted">Material and labor amounts are stated in the request.</text>
+    <rect x="104" y="1067" width="108" height="20" rx="10" fill="#fff7df"/><circle cx="117" cy="1077" r="4.5" fill="#dc9b17"/><text x="128" y="1081" class="tiny" font-weight="700" fill="#855c00">MID PRIORITY</text><text x="232" y="1081" class="tiny muted">Due Dec 5</text>
+  </g>
+
+  <!-- smaller Done Today panel; only title, due date, priority -->
+  <rect x="1000" y="600" width="536" height="518" rx="14" fill="#fff" stroke="#dce6f3" filter="url(#shadow)"/>
+  <text x="1026" y="633" class="tiny muted">COMPLETED REVIEW</text>
+  <g>
+    <rect x="1020" y="650" width="496" height="112" rx="10" fill="#f8fbf9" stroke="#e1e9e2"/>
+    <text x="1040" y="681" class="cardtitle">Fiber Optic Cable Subcomponent</text><text x="1040" y="710" class="tiny muted">Due Nov 27</text><circle cx="1046" cy="739" r="5" fill="#8191a4"/><text x="1059" y="743" class="tiny" font-weight="700" fill="#596d82">LOW PRIORITY</text>
+    <rect x="1020" y="776" width="496" height="112" rx="10" fill="#f8fbf9" stroke="#e1e9e2"/>
+    <text x="1040" y="807" class="cardtitle">Fire Alarm and BMS Door Unlock</text><text x="1040" y="836" class="tiny muted">Due Dec 2</text><circle cx="1046" cy="865" r="5" fill="#dc9b17"/><text x="1059" y="869" class="tiny" font-weight="700" fill="#855c00">MID PRIORITY</text>
+    <rect x="1020" y="902" width="496" height="112" rx="10" fill="#f8fbf9" stroke="#e1e9e2"/>
+    <text x="1040" y="933" class="cardtitle">NEMA 12 Switchboard Enclosure</text><text x="1040" y="962" class="tiny muted">Due Dec 4</text><circle cx="1046" cy="991" r="5" fill="#c63f32"/><text x="1059" y="995" class="tiny" font-weight="700" fill="#9f332b">HIGH PRIORITY</text>
+  </g>
+
+  <!-- Detail state sample, intentionally single-column -->
+  <text x="66" y="1178" class="eyebrow">CLICKED RFI · DETAILS STATE</text>
+  <text x="66" y="1208" class="small muted">The detail view stays in one vertical reading order; actions remain at the bottom.</text>
+  <rect x="64" y="1230" width="1472" height="680" rx="14" fill="#fff" stroke="#dce6f3" filter="url(#shadow)"/>
+  <g transform="translate(94 1260)">
+    <text x="0" y="0" class="eyebrow">RFI · R200-CRE-06678</text>
+    <text x="0" y="34" font-size="22" font-weight="700">E31 Switchboard NEMA Rating</text>
+    <circle cx="8" cy="66" r="6" fill="#c63f32"/><text x="23" y="71" class="small" font-weight="700" fill="#9f332b">High priority</text>
+    <text x="0" y="111" class="small" font-weight="700">Due date</text><text x="0" y="134" class="small muted">November 28, 2026</text>
+    <text x="0" y="171" class="small" font-weight="700">Sender contact</text><text x="0" y="194" class="small muted">RFI coordinator · contact details when supplied</text>
+    <text x="0" y="231" class="small" font-weight="700">Cost impact · found</text><text x="0" y="254" class="small muted">“A 3R enclosure will add doors to the enclosure.”</text>
+    <text x="0" y="291" class="small" font-weight="700">Schedule impact · found</text><text x="0" y="314" class="small muted">“SWK is working on procurement for SWBD-01.”</text>
+    <text x="0" y="351" class="small" font-weight="700">Work impact · found</text><text x="0" y="374" class="small muted">Affected switchboard and room layout are described.</text>
+    <text x="0" y="411" class="small" font-weight="700">Safety / compliance · not stated</text>
+    <text x="0" y="448" class="small" font-weight="700">RFI description</text><text x="0" y="471" class="small muted">Conflicting enclosure requirements; confirm an acceptable option before order.</text>
+    <rect x="0" y="492" width="1310" height="54" rx="8" fill="#f7f9fc" stroke="#dce6f3"/><text x="17" y="524" class="small muted">Review notes (optional) · type notes here</text>
+    <rect x="0" y="564" width="150" height="42" rx="8" fill="#fff" stroke="#ccd9e9"/><text x="31" y="591" class="small" font-weight="700">Reclassify</text>
+    <rect x="166" y="564" width="137" height="42" rx="8" fill="#2465dd"/><text x="197" y="591" class="small" font-weight="700" fill="#fff">Mark reviewed</text>
+  </g>
+  <text x="66" y="1950" class="tiny muted">CONCEPT MOCKUP · SITE COLORS AND TYPE SCALE · FOR REVIEW BEFORE IMPLEMENTATION</text>
+</svg>
