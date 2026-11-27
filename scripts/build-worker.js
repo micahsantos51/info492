@@ -1,12 +1,12 @@
 // Prepares Cloudflare deployment inputs. No bundler or dependency needed.
-//  1. dist/            public site files (same allowlist as server/index.js, plus signin.html)
+//  1. dist/            public site files exposed by server/index.js
 //  2. worker/sources.js exact text of the rubric and implementation files, so the
 //                       frozen implementation_hash is computed from identical bytes
 import { readFile, writeFile, mkdir, rm, cp, readdir } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 
 const root = process.cwd();
-const FILES = ["index.html", "signin.html", "workspace.html", "dashboard.html", "demo2.html", "demo3.html", "methodology.html"];
+const FILES = ["index.html", "signin.html", "workspace.html", "dashboard.html", "demo2.html", "demo3.html", "demo5.html", "methodology.html"];
 const DIRS = ["css", "js", "data", "docs", "eval"];
 const SAFE_NAME = /^[A-Za-z0-9_./-]+$/;
 

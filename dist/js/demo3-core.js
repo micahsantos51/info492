@@ -21,6 +21,9 @@ export function normalizeRfiRecords(rows) {
     return {
       rfi_id, title, description, submitted_date: submitted_date || null, due_date: normalizedDue,
       package_id, assigned_reviewer: text(row.assigned_reviewer),
+      sender_name: text(row.sender_name ?? row.senderName),
+      sender_email: text(row.sender_email ?? row.senderEmail ?? row.contact_email),
+      sender_phone: text(row.sender_phone ?? row.senderPhone ?? row.contact_phone),
       provenance: text(row.provenance) || 'User supplied sample; verify source and current status.',
     };
   });

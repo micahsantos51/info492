@@ -25,12 +25,13 @@ if (workspaceUrl.protocol !== "https:" || workspaceConnection.backend_origin !==
   throw new Error("Workspace backend must be an HTTPS origin without credentials, path or query.");
 for (const page of [
   "index.html",
+  "signin.html",
+  "workspace.html",
   "dashboard.html",
   "demo2.html",
   "demo3.html",
+  "demo5.html",
   "methodology.html",
-  "signin.html",
-  "workspace.html",
 ]) {
   const html = await readFile(page, "utf8");
   for (const [, url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {

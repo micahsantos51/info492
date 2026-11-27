@@ -76,8 +76,7 @@ authorized Worker request.
 7. After the first deployment, set `backend_origin` in `data/workspace-config.json` to the Worker origin, for
    example `https://info492.<your-workers-subdomain>.workers.dev`, then run `npm run deploy:worker` again so the
    published static files contain the correct API origin. Keep GitHub Pages on its current Render setting until
-   the Cloudflare site and API pass the smoke checks; then direct users to the Worker URL and retire the old
-   endpoint when you are satisfied.
+   the Cloudflare site and API pass the smoke checks; then direct users to the Worker URL and retire the old endpoint.
 
 8. Verify the deployed Worker before switching users:
 
@@ -85,20 +84,15 @@ authorized Worker request.
    node scripts/smoke-test.mjs https://<your-worker-origin>
    ```
 
-   Also open `/signin.html`, create sender and responder test accounts, send an RFI with a PDF or image, reply
-   from the responder Demo 3 board, and check that the sender sees the thread after signing back in. An unauthenticated
-   `GET /api/workspace/me` should return JSON `401`; `GET /signin.html` should return the page.
-
-The local account store and D1 are separate until you run the migration. The import creates fresh sessions only
-when users sign in again. If Render has account/RFI data that is not in the local JSON file, export and migrate it
-separately before retiring Render.
+   Open `/demo3.html` and confirm Jev evaluates the queue and that marking a card reviewed moves it to the Reviewed
+   section. Open `/demo5.html`, reclassify an RFI, save a note, and mark it reviewed.
 
 Free-plan limits: 100,000 requests/day, 10 ms CPU per request (network waits do not count),
 50 outbound subrequests per request. If the dashboard shows "Exceeded CPU Time Limits" (Error 1102),
 the options are the paid plan or reducing per-request work.
 
-Known deliberate differences: `signin.html` is now served (Render's allowlist omitted it), the public-allowance
-`counter_scope` label reads `single_durable_object_persisted`, and a client disconnect may cancel batch items
-not yet started (Workers allow ~30 s of background work after a client leaves).
+The legacy `signin.html`, `dashboard.html`, `demo2.html`, and `workspace.html` paths redirect to the single review
+interface. A client disconnect may cancel batch items not yet started (Workers allow ~30 s of background work
+after a client leaves).
 
 Smoke test: `node scripts/smoke-test.mjs https://<worker-url> [--batch]`

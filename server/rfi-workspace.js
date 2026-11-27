@@ -29,7 +29,7 @@ export class RfiWorkspace {
     if (!validEmail(email)) throw Object.assign(new Error("Enter a valid email address."), { status: 400 });
     if (typeof password !== "string" || !password.length) throw Object.assign(new Error("Enter a password."), { status: 400 });
     if (!String(name || "").trim()) throw Object.assign(new Error("Enter your name."), { status: 400 });
-    if (!["submitter", "responder", "checker"].includes(role)) throw Object.assign(new Error("Choose a supported workspace role."), { status: 400 });
+    if (!["responder", "checker"].includes(role)) throw Object.assign(new Error("RFI submitter accounts are no longer supported."), { status: 400 });
     if (this.data.users.some((u) => u.email === email)) throw Object.assign(new Error("An account already exists for this email."), { status: 409 });
     const salt = randomBytes(16).toString("hex");
     const user = { id: id(), email, name: String(name).trim(), role, projectId: "East Link · Station Systems", salt, passwordHash: scryptSync(password, salt, 64).toString("hex") };
@@ -54,7 +54,7 @@ export class RfiWorkspace {
   list(user) { return this.data.rfis.filter((r) => this.canSee(r, user)).map((r) => structuredClone(r)); }
   get(rfiId, user) { const rfi = this.data.rfis.find((r) => r.id === rfiId); if (!rfi || !this.canSee(rfi, user)) throw Object.assign(new Error("RFI not found."), { status: 404 }); return rfi; }
   async create(input, user) {
-    if (user.role !== "submitter") throw Object.assign(new Error("Only senders can create RFIs."), { status: 403 });
+    throw Object.assign(new Error("RFI submission is not part of this review app."), { status: 403 });
     const errors = validateRfi(input);
     if (errors.length) throw Object.assign(new Error(errors.join(" ")), { status: 400 });
     const rfi = { id: id(), projectId: user.projectId || "East Link · Station Systems", senderId: user.id, senderEmail: user.email, senderName: user.name, recipientEmail: normalizeEmail(input.recipientEmail), title: input.title.trim(), location: input.location.trim(), reference: input.reference.trim(), question: input.question.trim(), due: input.due, files: input.files || [], status: input.send ? "submitted" : "draft", messages: [], history: [{ author: user.name, at: new Date().toISOString(), text: input.send ? "RFI sent." : "Draft created." }] };

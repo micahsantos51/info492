@@ -33,7 +33,7 @@ The JavaScript application uses native browser APIs and Node built-ins; `package
 
 The published prototype uses GitHub Pages for the frontend and Render for its backend. Its configured provider during the documented Demo 2 development was Google Gemini, model `gemini-3.1-flash-lite`. The code retains an explicitly selected OpenAI adapter; it is not an automatic fallback. Provider keys and team tokens must stay outside Git and frontend assets. Fonts are loaded through Google Fonts; see the page stylesheets for the presentation-only external font dependency.
 
-Demo 1 also has an optional, user-triggered Jev priority classification in the RFI detail view. It still uses its team-token flow. Demo 3 uses a separate public, rate-limited Jev endpoint: configure `JEV_API_KEY` and `JEV_MODEL` (`jev-latest` by default) on the backend, never in the browser. The browser sends submitted date, due date and description; Jev returns one of four urgency categories and confidence.
+The active review interface is Demo 3. It requires no sign-in, automatically evaluates the sample RFI set with Jev, sorts cards by priority and then due date within each priority, and displays cost, schedule, work and safety/compliance evidence flags. Demo 5 is a public test workspace for `data/realData/answerTest.json`; it supports Jev reclassification, notes and review status, saved in the browser. Configure `JEV_API_KEY` and optional `JEV_MODEL` (`jev-latest` by default) on the backend.
 
 ### Results and submission boundaries
 
@@ -160,11 +160,9 @@ The live Demo 2 selects Google Gemini (`AI_PROVIDER=gemini`, model `gemini-3.1-f
 
 Development mode now displays provisional working P0/P1/P2 for incomplete cases, with independent missing-information/AI-failure flags. Confirmed v0.3 assessments are retained. Input-rule suggestions for failed AI responses are explicitly labeled; no invalid model output becomes evidence. Evaluation can freeze v0.3 or working-triage-0.4 before running; human reference labels must match the chosen policy, and processing errors remain failures. See [working priority v0.4](docs/DEMO2-WORKING-PRIORITY.md).
 
-## Demo 3 — Daily RFI To-Do and Jev intake
+## RFI Review and Demo 5
 
-Open [Daily To-Do](demo3.html), select a CSV or JSON file up to 256 KB with 1–50 RFI records, and choose **Evaluate with Jev**. No visitor account, API key, or connection setup is required. The site operator must provide `JEV_API_KEY` privately to the hosted backend once; it is never included in frontend files. Results enter the daily review board, where users can build a plan, reorder, snooze and review tasks. Demo 2 runs can still be synced into Demo 3.
+Open [RFI Review](demo3.html) without signing in. The page evaluates RFIs from `answerTest.json` automatically, then sorts by priority and due date within each level. Selecting a card opens priority, evidence excerpts, description and sender contact fields when present. Marking an item reviewed moves it to the reviewed section. Open [Demo 5](demo5.html) to test reclassification, notes and review tracking against the same public sample set.
 
-- [Workflow, limitations and validation](docs/DEMO3.md)
-- [Page](demo3.html) · [Styles](css/demo3.css) · [UI](js/demo3.js) · [Shared handoff / board logic](js/demo3-core.js) · [Tests](tests/demo3-core.test.js)
-- Uses the current Demo 2 backend and data contract, with no new runtime package dependencies.
-- The review board is local to the browser; there are no authenticated roles, team sync or automatic source-RFI updates. Jev intake supports CSV and JSON (not PDF/Word extraction). Illustrative examples are labeled and do not call the model. See [Demo 3 workflow and setup limits](docs/DEMO3.md).
+- [RFI Review page](demo3.html) · [Public Demo 5](demo5.html) · [Styles](css/demo3.css) · [Review UI](js/demo3.js) · [Evidence indicators](js/jev-evidence.js)
+- The review state and classification results are saved in the browser. Sender contact fields are displayed when present in the source data.
