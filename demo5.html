@@ -33,7 +33,17 @@
           <span><i class="legend-dot high"></i>High</span><span><i class="legend-dot mid"></i>Mid</span><span><i class="legend-dot low"></i>Low</span><span><i class="legend-dot completed"></i>Reviewed</span>
         </div>
       </div>
-      <div id="timeline-week" class="timeline-week" role="group" aria-label="Seven-day RFI due-date timeline"></div>
+      <div class="timeline-range-tools" aria-label="Choose timeline date range">
+        <button id="timeline-prev" class="timeline-shift" type="button" aria-label="Previous date range" title="Previous date range">‹</button>
+        <label><span>From</span><input id="timeline-from" type="date" aria-label="Timeline start date"></label>
+        <span class="range-separator">to</span>
+        <label><span>Through</span><input id="timeline-to" type="date" aria-label="Timeline end date"></label>
+        <button id="timeline-apply" class="timeline-apply" type="button">Show dates</button>
+        <button id="timeline-next" class="timeline-shift" type="button" aria-label="Next date range" title="Next date range">›</button>
+      </div>
+      <div id="timeline-viewport" class="timeline-viewport" tabindex="0" aria-label="Scrollable timeline dates">
+        <div id="timeline-week" class="timeline-week" role="group" aria-label="RFI due-date timeline"></div>
+      </div>
       <p id="timeline-note" class="timeline-note"></p>
     </section>
 

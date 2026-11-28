@@ -18,6 +18,8 @@ let highlightedId = '';
 let draggingId = '';
 let busy = false;
 let timelineStart = '';
+let timelineEnd = '';
+let timelineMode = 'current';
 
 function localToday() {
   const now = new Date();
@@ -88,6 +90,10 @@ function isoOffset(date, offset) {
   return new Date(dateOrdinal(date) + offset * 86400000).toISOString().slice(0, 10);
 }
 
+function rangeDayCount(start = timelineStart, end = timelineEnd) {
+  return Math.floor((dateOrdinal(end) - dateOrdinal(start)) / 86400000) + 1;
+}
+
 function shortDay(date) {
   return new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 }
@@ -105,12 +111,20 @@ function timelineDot(record) {
 }
 
 function renderTimeline() {
-  const selected = chooseTimelineStart();
-  timelineStart = selected.start;
-  const current = selected.mode === 'current';
-  $('timeline-title').textContent = current ? 'Next 7 days' : selected.mode === 'upcoming' ? 'Upcoming due-date window' : 'Sample due-date window';
+  if (!timelineStart) {
+    const selected = chooseTimelineStart();
+    timelineStart = selected.start;
+    timelineEnd = isoOffset(timelineStart, 6);
+    timelineMode = selected.mode;
+  }
+  const days = Array.from({ length: rangeDayCount() }, (_, index) => isoOffset(timelineStart, index));
+  const current = timelineMode === 'current' && days.length === 7;
+  $('timeline-title').textContent = current ? 'Next 7 days' : timelineMode === 'historical' ? 'Sample due-date window' : `${days.length}-day timeline`;
   $('timeline-help').textContent = 'Select a dot to jump to its RFI in the list.';
-  const days = Array.from({ length: 7 }, (_, index) => isoOffset(timelineStart, index));
+  $('timeline-from').value = timelineStart;
+  $('timeline-to').value = timelineEnd;
+  $('timeline-week').style.setProperty('--timeline-day-count', String(days.length));
+  $('timeline-week').setAttribute('aria-label', `RFI due dates from ${timelineStart} through ${timelineEnd}`);
   $('timeline-week').innerHTML = days.map((date) => {
     const dueRecords = records.filter((record) => record.due_date === date);
     const count = dueRecords.length;
@@ -123,11 +137,46 @@ function renderTimeline() {
   const undated = records.filter((record) => !validDate(record.due_date)).length;
   const outOfWindow = records.filter((record) => validDate(record.due_date) && !days.includes(record.due_date)).length;
   const notes = [];
-  if (selected.mode === 'historical') notes.push('This sample set has no upcoming due dates, so the busiest seven-day period in its historical dates is shown.');
-  else if (selected.mode === 'upcoming') notes.push('Showing the seven-day window beginning with the next dated RFI.');
+  if (timelineMode === 'historical') notes.push('This sample set has no upcoming due dates, so the busiest seven-day period in its historical dates is shown.');
+  else if (timelineMode === 'upcoming') notes.push('Showing the seven-day window beginning with the next dated RFI.');
+  if (!records.some((record) => record.due_date && days.includes(record.due_date))) notes.push('No RFIs are due in this date range.');
   if (outOfWindow) notes.push(`${outOfWindow} other RFIs fall outside this seven-day window.`);
   if (undated) notes.push(`${undated} RFIs have no due date.`);
   $('timeline-note').textContent = notes.join(' ');
+}
+
+function applyTimelineRange() {
+  const start = $('timeline-from').value;
+  const end = $('timeline-to').value;
+  if (!validDate(start) || !validDate(end)) {
+    $('timeline-note').textContent = 'Choose both a start date and an end date.';
+    return;
+  }
+  const length = rangeDayCount(start, end);
+  if (length < 1) {
+    $('timeline-note').textContent = 'The end date must be on or after the start date.';
+    $('timeline-to').focus();
+    return;
+  }
+  if (length > 366) {
+    $('timeline-note').textContent = 'Choose a date range of one year or less.';
+    $('timeline-to').focus();
+    return;
+  }
+  timelineStart = start;
+  timelineEnd = end;
+  timelineMode = 'selected';
+  $('timeline-viewport').scrollLeft = 0;
+  renderTimeline();
+}
+
+function shiftTimeline(direction) {
+  const length = rangeDayCount();
+  timelineStart = isoOffset(timelineStart, direction * length);
+  timelineEnd = isoOffset(timelineEnd, direction * length);
+  timelineMode = 'selected';
+  $('timeline-viewport').scrollLeft = 0;
+  renderTimeline();
 }
 
 function render() {
@@ -351,6 +400,11 @@ document.addEventListener('drop', (event) => {
 });
 
 $('search').addEventListener('input', render);
+$('timeline-apply').addEventListener('click', applyTimelineRange);
+$('timeline-from').addEventListener('keydown', (event) => { if (event.key === 'Enter') applyTimelineRange(); });
+$('timeline-to').addEventListener('keydown', (event) => { if (event.key === 'Enter') applyTimelineRange(); });
+$('timeline-prev').addEventListener('click', () => shiftTimeline(-1));
+$('timeline-next').addEventListener('click', () => shiftTimeline(1));
 document.querySelectorAll('#filter-sidebar input[type="radio"]').forEach((input) => input.addEventListener('change', render));
 $('open-filters').addEventListener('click', openFilters);
 $('close-filters').addEventListener('click', () => closeFilters());
