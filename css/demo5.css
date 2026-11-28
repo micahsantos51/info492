@@ -106,3 +106,6 @@ body.filters-open{overflow:hidden}
 .factor-flag.due-flag{background:#fff2d7;color:#765509}
 .impact-pill.due-impact{background:#fff2d7;color:#765509}
 @media(max-width:650px){.timeline-track-row{gap:6px}.timeline-track-row .timeline-shift{flex-basis:34px;width:34px;height:34px}.timeline-period-month,.timeline-period-year{padding-inline:7px}}
+.timeline-track-row{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center}
+.timeline-track-row .timeline-shift{align-self:center}
+@media(max-width:650px){.timeline-track-row{grid-template-columns:34px minmax(0,1fr) 34px}}

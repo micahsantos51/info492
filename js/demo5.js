@@ -77,22 +77,7 @@ function card(record, reviewed = false) {
 }
 
 function chooseTimelineStart() {
-  const today = localToday();
-  const dates = records.map((record) => record.due_date).filter(validDate);
-  if (!dates.length) return { start: today, mode: 'current' };
-  const todayOrdinal = dateOrdinal(today);
-  const soon = dates.filter((date) => dateOrdinal(date) >= todayOrdinal && dateOrdinal(date) <= todayOrdinal + 6 * 86400000);
-  if (soon.length) return { start: today, mode: 'current' };
-  const future = dates.filter((date) => dateOrdinal(date) > todayOrdinal).sort();
-  if (future.length) return { start: future[0], mode: 'upcoming' };
-  const candidates = [...new Set(dates)].sort();
-  let best = { start: candidates[0], count: -1 };
-  for (const start of candidates) {
-    const end = dateOrdinal(start) + 6 * 86400000;
-    const count = dates.filter((date) => dateOrdinal(date) >= dateOrdinal(start) && dateOrdinal(date) <= end).length;
-    if (count > best.count || (count === best.count && start > best.start)) best = { start, count };
-  }
-  return { start: best.start, mode: 'historical' };
+  return { start: localToday(), mode: 'current' };
 }
 
 function isoOffset(date, offset) {
@@ -112,9 +97,10 @@ function shortDate(date) {
 }
 
 function timelineScale(start = timelineStart, end = timelineEnd) {
-  const sameYear = start.slice(0, 4) === end.slice(0, 4);
-  if (!sameYear) return 'year';
-  return start.slice(5, 7) === end.slice(5, 7) ? 'day' : 'month';
+  const days = rangeDayCount(start, end);
+  if (days <= 31) return 'day';
+  if (days <= 366) return 'month';
+  return 'year';
 }
 
 function timelinePeriods(scale) {
@@ -189,8 +175,6 @@ function renderTimeline() {
   const inRange = records.filter((record) => validDate(record.due_date) && record.due_date >= timelineStart && record.due_date <= timelineEnd);
   const outOfWindow = records.filter((record) => validDate(record.due_date) && (record.due_date < timelineStart || record.due_date > timelineEnd)).length;
   const notes = [];
-  if (timelineMode === 'historical') notes.push('This sample set has no upcoming due dates, so the busiest seven-day period in its historical dates is shown.');
-  else if (timelineMode === 'upcoming') notes.push('Showing the seven-day window beginning with the next dated RFI.');
   if (!inRange.length) notes.push('No RFIs are due in this date range.');
   if (outOfWindow) notes.push(`${outOfWindow} other RFIs fall outside this selected date range.`);
   if (undated) notes.push(`${undated} RFIs have no due date.`);
