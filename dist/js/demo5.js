@@ -32,10 +32,19 @@ function categoryFor(record) { return record ? evaluationFor(record)?.category |
 function dateOrdinal(date) { return validDate(date) ? Date.parse(`${date}T00:00:00Z`) : Number.POSITIVE_INFINITY; }
 function dueLabel(record) { return record.due_date ? `Due ${record.due_date}` : 'Due date not provided'; }
 function dueIsPast(record) { return validDate(record.due_date) && record.due_date < localToday(); }
+function dueImpact(record) {
+  if (!validDate(record.due_date)) return null;
+  const days = (dateOrdinal(record.due_date) - dateOrdinal(localToday())) / 86400000;
+  if (days < 0 || days >= 7) return null;
+  return { label: days === 0 ? 'Due today' : `Due in ${days} day${days === 1 ? '' : 's'}`, summary: 'The RFI due date is less than seven days away.' };
+}
 function currentFlags(record) { return analyzeDescriptionEvidence(record.description); }
 function flaggedPills(record) {
-  return currentFlags(record).filter((factor) => factor.status !== 'not_stated')
-    .map((factor) => `<span class="factor-flag">${esc(factorLabels[factor.key])}</span>`).join('');
+  const detected = currentFlags(record).filter((factor) => factor.status !== 'not_stated')
+    .map((factor) => `<span class="factor-flag">${esc(factorLabels[factor.key])}</span>`);
+  const deadline = dueImpact(record);
+  if (deadline) detected.push(`<span class="factor-flag due-flag">${esc(deadline.label)}</span>`);
+  return detected.join('');
 }
 
 function compareRecords(a, b, sortMode = 'priority') {
@@ -102,6 +111,46 @@ function shortDate(date) {
   return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 }
 
+function timelineScale(start = timelineStart, end = timelineEnd) {
+  const sameYear = start.slice(0, 4) === end.slice(0, 4);
+  if (!sameYear) return 'year';
+  return start.slice(5, 7) === end.slice(5, 7) ? 'day' : 'month';
+}
+
+function timelinePeriods(scale) {
+  if (scale === 'day') {
+    return Array.from({ length: rangeDayCount() }, (_, index) => {
+      const date = isoOffset(timelineStart, index);
+      return { key: date, start: date, end: date, label: shortDate(date), sublabel: shortDay(date), current: date === localToday() };
+    });
+  }
+  if (scale === 'month') {
+    const periods = [];
+    let year = Number(timelineStart.slice(0, 4));
+    let month = Number(timelineStart.slice(5, 7));
+    const lastYear = Number(timelineEnd.slice(0, 4));
+    const lastMonth = Number(timelineEnd.slice(5, 7));
+    while (year < lastYear || (year === lastYear && month <= lastMonth)) {
+      const first = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-01`;
+      const lastDay = new Date(`${first}T00:00:00Z`);
+      lastDay.setUTCMonth(lastDay.getUTCMonth() + 1, 0);
+      const last = lastDay.toISOString().slice(0, 10);
+      const today = localToday();
+      periods.push({ key: first.slice(0, 7), start: first, end: last, label: new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(new Date(`${first}T00:00:00Z`)), sublabel: String(year), current: today >= first && today <= last });
+      if (month === 12) { year += 1; month = 1; } else month += 1;
+    }
+    return periods;
+  }
+  const periods = [];
+  for (let year = Number(timelineStart.slice(0, 4)); year <= Number(timelineEnd.slice(0, 4)); year += 1) {
+    const first = `${String(year).padStart(4, '0')}-01-01`;
+    const last = `${String(year).padStart(4, '0')}-12-31`;
+    const today = localToday();
+    periods.push({ key: String(year), start: first, end: last, label: String(year), sublabel: 'Year', current: today >= first && today <= last });
+  }
+  return periods;
+}
+
 function timelineDot(record) {
   const reviewed = Boolean(state[record.rfi_id]?.reviewed_at);
   const category = categoryFor(record);
@@ -117,30 +166,33 @@ function renderTimeline() {
     timelineEnd = isoOffset(timelineStart, 6);
     timelineMode = selected.mode;
   }
-  const days = Array.from({ length: rangeDayCount() }, (_, index) => isoOffset(timelineStart, index));
-  const current = timelineMode === 'current' && days.length === 7;
-  $('timeline-title').textContent = current ? 'Next 7 days' : timelineMode === 'historical' ? 'Sample due-date window' : `${days.length}-day timeline`;
-  $('timeline-help').textContent = 'Select a dot to jump to its RFI in the list.';
+  const scale = timelineScale();
+  const periods = timelinePeriods(scale);
+  const current = timelineMode === 'current' && scale === 'day' && periods.length === 7;
+  $('timeline-title').textContent = current ? 'Next 7 days' : timelineMode === 'historical' ? 'Sample due-date window' : `${scale[0].toUpperCase()}${scale.slice(1)} view`;
+  $('timeline-help').textContent = 'Scroll left or right to browse; the scale changes with the selected date range. Select a dot to jump to its RFI.';
   $('timeline-from').value = timelineStart;
   $('timeline-to').value = timelineEnd;
-  $('timeline-week').style.setProperty('--timeline-day-count', String(days.length));
+  $('timeline-week').style.setProperty('--timeline-day-count', String(periods.length));
+  $('timeline-week').dataset.scale = scale;
   $('timeline-week').setAttribute('aria-label', `RFI due dates from ${timelineStart} through ${timelineEnd}`);
-  $('timeline-week').innerHTML = days.map((date) => {
-    const dueRecords = records.filter((record) => record.due_date === date);
+  $('timeline-week').innerHTML = periods.map((period) => {
+    const dueRecords = records.filter((record) => validDate(record.due_date) && record.due_date >= timelineStart && record.due_date <= timelineEnd && record.due_date >= period.start && record.due_date <= period.end);
     const count = dueRecords.length;
     const countLabel = `${count} ${count === 1 ? 'RFI' : 'RFIs'}`;
-    return `<div class="timeline-day${date === localToday() ? ' is-current' : ''}" data-date="${date}">
-      <div class="day-label"><span class="day-name">${shortDay(date)}</span><span class="day-date">${shortDate(date)}</span></div>
+    return `<div class="timeline-day timeline-period-${scale}${period.current ? ' is-current' : ''}" data-period="${esc(period.key)}">
+      <div class="day-label"><span class="day-name">${esc(period.sublabel)}</span><span class="day-date">${esc(period.label)}</span></div>
       <span class="day-count">${countLabel}</span><div class="dot-stack">${dueRecords.map(timelineDot).join('')}</div>
     </div>`;
   }).join('');
   const undated = records.filter((record) => !validDate(record.due_date)).length;
-  const outOfWindow = records.filter((record) => validDate(record.due_date) && !days.includes(record.due_date)).length;
+  const inRange = records.filter((record) => validDate(record.due_date) && record.due_date >= timelineStart && record.due_date <= timelineEnd);
+  const outOfWindow = records.filter((record) => validDate(record.due_date) && (record.due_date < timelineStart || record.due_date > timelineEnd)).length;
   const notes = [];
   if (timelineMode === 'historical') notes.push('This sample set has no upcoming due dates, so the busiest seven-day period in its historical dates is shown.');
   else if (timelineMode === 'upcoming') notes.push('Showing the seven-day window beginning with the next dated RFI.');
-  if (!records.some((record) => record.due_date && days.includes(record.due_date))) notes.push('No RFIs are due in this date range.');
-  if (outOfWindow) notes.push(`${outOfWindow} other RFIs fall outside this seven-day window.`);
+  if (!inRange.length) notes.push('No RFIs are due in this date range.');
+  if (outOfWindow) notes.push(`${outOfWindow} other RFIs fall outside this selected date range.`);
   if (undated) notes.push(`${undated} RFIs have no due date.`);
   $('timeline-note').textContent = notes.join(' ');
 }
@@ -158,8 +210,8 @@ function applyTimelineRange() {
     $('timeline-to').focus();
     return;
   }
-  if (length > 366) {
-    $('timeline-note').textContent = 'Choose a date range of one year or less.';
+  if (length > 36525) {
+    $('timeline-note').textContent = 'Choose a date range of 100 years or less.';
     $('timeline-to').focus();
     return;
   }
@@ -177,6 +229,17 @@ function shiftTimeline(direction) {
   timelineMode = 'selected';
   $('timeline-viewport').scrollLeft = 0;
   renderTimeline();
+}
+
+function scrollTimeline(direction) {
+  const viewport = $('timeline-viewport');
+  const maximum = viewport.scrollWidth - viewport.clientWidth;
+  const atEdge = direction < 0 ? viewport.scrollLeft <= 2 : viewport.scrollLeft >= maximum - 2;
+  if (maximum > 2 && !atEdge) {
+    viewport.scrollBy({ left: direction * Math.max(180, viewport.clientWidth * 0.8), behavior: 'smooth' });
+  } else {
+    shiftTimeline(direction);
+  }
 }
 
 function render() {
@@ -253,8 +316,16 @@ function closeFilters(restoreFocus = true) {
   if (restoreFocus) $('open-filters').focus();
 }
 
-function impactPills(factors) {
-  return factors.map((factor) => `<span class="impact-pill${factor.status === 'not_stated' ? '' : ' is-found'}">${esc(factorLabels[factor.key])} · ${factor.status === 'not_stated' ? 'not stated' : 'found'}</span>`).join('');
+function impactPills(factors, deadline) {
+  const factorPills = factors.map((factor) => `<span class="impact-pill${factor.status === 'not_stated' ? '' : ' is-found'}">${esc(factorLabels[factor.key])} · ${factor.status === 'not_stated' ? 'not stated' : 'found'}</span>`);
+  if (deadline) factorPills.push(`<span class="impact-pill due-impact">${esc(deadline.label)}</span>`);
+  return factorPills.join('');
+}
+
+function impactEvidence(factors, deadline) {
+  const factorSections = factors.map((factor) => `<section class="evidence-item"><h4>${esc(factorLabels[factor.key])}</h4><p>${esc(factor.summary)}</p>${factor.excerpts.map((excerpt) => `<blockquote>${esc(excerpt)}</blockquote>`).join('')}</section>`);
+  if (deadline) factorSections.push(`<section class="evidence-item"><h4>Due date</h4><p>${esc(deadline.summary)}</p></section>`);
+  return factorSections.join('');
 }
 
 function showDetails(id) {
@@ -264,6 +335,7 @@ function showDetails(id) {
   const evaluation = evaluationFor(record);
   const reviewedAt = state[id]?.reviewed_at;
   const factors = currentFlags(record);
+  const deadline = dueImpact(record);
   $('detail-id').textContent = record.rfi_id;
   $('detail-title').textContent = record.title;
   $('detail-body').innerHTML = `
@@ -271,12 +343,12 @@ function showDetails(id) {
     <div class="detail-field"><span class="field-label">Due date</span><span class="due-pill ${dueIsPast(record) ? 'overdue' : ''}">${esc(record.due_date || 'Not provided')}</span></div>
     <div class="detail-field"><span class="field-label">Submitted</span><span class="detail-value">${esc(record.submitted_date || 'Not provided')}</span></div>
     <div class="detail-field"><span class="field-label">Project</span><span class="detail-value">${esc(record.package_id || 'Not provided')}</span></div>
-    <section class="impact-section"><h3 class="impact-heading">Impact flags</h3><div class="impact-pills">${impactPills(factors)}</div><p class="impact-explanation">Colored flags mark an explicit statement detected in the RFI description.</p></section>
+    <section class="impact-section"><h3 class="impact-heading">Impact flags &amp; evidence</h3><div class="impact-pills">${impactPills(factors, deadline)}</div><p class="impact-explanation">Colored factor flags mark explicit statements found in the RFI description. A due-date flag appears when the deadline is within seven days.</p><div class="evidence-list">${impactEvidence(factors, deadline)}</div></section>
     <div class="detail-field"><span class="field-label">RFI description</span><span class="detail-value">${esc(record.description)}</span></div>
     <div class="detail-field"><span class="field-label">Sender contact</span><span class="detail-value">${esc(record.sender_name || record.assigned_reviewer || 'Not provided')}${record.sender_email ? ` · <a href="mailto:${esc(record.sender_email)}">${esc(record.sender_email)}</a>` : ''}${record.sender_phone ? ` · ${esc(record.sender_phone)}` : ''}</span></div>
-    <div class="evidence-list"><span class="field-label">Evidence details</span>${factors.map((factor) => `<section class="evidence-item"><h4>${esc(factorLabels[factor.key])}</h4><p>${esc(factor.summary)}</p>${factor.excerpts.map((excerpt) => `<blockquote>${esc(excerpt)}</blockquote>`).join('')}</section>`).join('')}</div>
     ${reviewedAt ? `<p class="reviewed-label">Marked reviewed ${esc(reviewedAt)}</p>` : ''}`;
   $('note').value = state[id]?.note || '';
+  $('response').value = state[id]?.response || '';
   $('classify').textContent = evaluation ? 'Reclassify with Jev' : 'Evaluate with Jev';
   $('mark-reviewed').textContent = reviewedAt ? 'Return to Today' : 'Mark reviewed';
   $('detail-status').textContent = '';
@@ -310,7 +382,7 @@ async function classify(record, button = $('classify')) {
     persist();
     render();
     showDetails(record.rfi_id);
-    say(`${record.rfi_id} evaluated by Jev. The queue has been updated.`);
+    $('detail-status').textContent = 'Jev evaluation saved.';
   } catch (error) {
     $('detail-status').textContent = `Evaluation failed: ${error.message}`;
   } finally {
@@ -403,8 +475,8 @@ $('search').addEventListener('input', render);
 $('timeline-apply').addEventListener('click', applyTimelineRange);
 $('timeline-from').addEventListener('keydown', (event) => { if (event.key === 'Enter') applyTimelineRange(); });
 $('timeline-to').addEventListener('keydown', (event) => { if (event.key === 'Enter') applyTimelineRange(); });
-$('timeline-prev').addEventListener('click', () => shiftTimeline(-1));
-$('timeline-next').addEventListener('click', () => shiftTimeline(1));
+$('timeline-prev').addEventListener('click', () => scrollTimeline(-1));
+$('timeline-next').addEventListener('click', () => scrollTimeline(1));
 document.querySelectorAll('#filter-sidebar input[type="radio"]').forEach((input) => input.addEventListener('change', render));
 $('open-filters').addEventListener('click', openFilters);
 $('close-filters').addEventListener('click', () => closeFilters());
@@ -425,13 +497,20 @@ $('detail').addEventListener('click', (event) => {
   const bounds = $('detail').getBoundingClientRect();
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) $('detail').close();
 });
-$('save-note').addEventListener('click', () => {
+function saveDetailText() {
+  if (!activeId) return;
   state[activeId] ??= {};
-  state[activeId].note = $('note').value.trim();
-  persist();
-  render();
-  $('detail-status').textContent = 'Notes saved in this browser.';
-});
+  state[activeId].note = $('note').value;
+  state[activeId].response = $('response').value;
+  try {
+    persist();
+    $('detail-status').textContent = 'Notes and response are saved automatically in this browser.';
+  } catch {
+    $('detail-status').textContent = 'Could not save changes in this browser.';
+  }
+}
+$('note').addEventListener('input', saveDetailText);
+$('response').addEventListener('input', saveDetailText);
 $('mark-reviewed').addEventListener('click', () => {
   state[activeId] ??= {};
   let message;

@@ -87,3 +87,22 @@ body.filters-open{overflow:hidden}
 .timeline-week{display:grid;grid-template-columns:repeat(var(--timeline-day-count,7),minmax(0,1fr));width:max(100%,calc(var(--timeline-day-count,7)*145px));min-width:max-content;overflow:hidden}
 .timeline-day{min-width:0}
 @media(max-width:650px){.timeline-range-tools{gap:6px}.timeline-range-tools input{width:125px}.timeline-range-tools label{font-size:.58rem}.timeline-apply{padding-inline:8px}.timeline-shift{width:31px}}
+.timeline-track-row{display:flex;align-items:stretch;gap:9px;min-width:0}
+.timeline-track-row .timeline-viewport{flex:1 1 auto;min-width:0;scrollbar-width:auto}
+.timeline-track-row .timeline-shift{align-self:center;flex:0 0 40px;width:40px;height:40px;border-radius:50%;font-size:1.45rem;box-shadow:0 2px 6px #18375612}
+.timeline-track-row .timeline-shift:hover{background:#edf4ff;border-color:#9bb8e2;color:#1553b5}
+.timeline-track-row .timeline-viewport::-webkit-scrollbar{height:11px}
+.timeline-track-row .timeline-viewport::-webkit-scrollbar-track{border-radius:8px;background:#f0f3f7}
+.timeline-track-row .timeline-viewport::-webkit-scrollbar-thumb{border:2px solid #f0f3f7;border-radius:8px;background:#aebfd2}
+.timeline-period-month .day-label,.timeline-period-year .day-label{align-items:center;flex-direction:column;justify-content:center;gap:3px;min-height:39px}
+.timeline-period-month .day-date{font-size:.88rem}
+.timeline-period-year .day-date{font-size:1rem}
+.timeline-period-month .day-name,.timeline-period-year .day-name{font-size:.64rem}
+.timeline-period-month,.timeline-period-year{padding-inline:10px}
+.timeline-range-tools input{max-width:100%;}
+.demo-note-label textarea{min-height:90px}
+.impact-section .evidence-list{margin-top:3px}
+.impact-section .evidence-item h4{color:#355270}
+.factor-flag.due-flag{background:#fff2d7;color:#765509}
+.impact-pill.due-impact{background:#fff2d7;color:#765509}
+@media(max-width:650px){.timeline-track-row{gap:6px}.timeline-track-row .timeline-shift{flex-basis:34px;width:34px;height:34px}.timeline-period-month,.timeline-period-year{padding-inline:7px}}
