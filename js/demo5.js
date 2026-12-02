@@ -80,6 +80,39 @@ function card(record, reviewed = false) {
   </button>`;
 }
 
+function dueWatchCard(record) {
+  const category = categoryFor(record);
+  return `<button class="due-watch-item" type="button" data-id="${esc(record.rfi_id)}" aria-label="Open RFI ${esc(record.rfi_id)} details, due ${esc(record.due_date)}, ${esc(priorityText(category))} priority">
+    <span class="due-watch-id">${esc(record.rfi_id)}</span>
+    <span class="due-watch-title">${esc(record.title)}</span>
+    <span class="due-watch-meta"><span class="due-text">${esc(dueLabel(record))}</span><span class="priority-pill ${esc(category)}"><i class="priority-dot ${esc(category)}"></i>${esc(priorityText(category))}</span></span>
+  </button>`;
+}
+
+function renderDueWatch() {
+  const today = localToday();
+  const open = records.filter((record) => !state[record.rfi_id]?.reviewed_at);
+  const datedOpen = open.filter((record) => validDate(record.due_date));
+  const compareDueThenPriority = (a, b) =>
+    dateOrdinal(a.due_date) - dateOrdinal(b.due_date) ||
+    (priorityRank[categoryFor(a)] ?? 4) - (priorityRank[categoryFor(b)] ?? 4) ||
+    a.rfi_id.localeCompare(b.rfi_id);
+  const groups = [
+    { list: 'overdue-list', count: 'overdue-count', records: datedOpen.filter((record) => record.due_date < today) },
+    { list: 'due-today-list', count: 'due-today-count', records: datedOpen.filter((record) => record.due_date === today) },
+    { list: 'upcoming-list', count: 'upcoming-count', records: datedOpen.filter((record) => record.due_date > today) },
+  ];
+  groups.forEach(({ list, count, records: groupRecords }) => {
+    const ordered = groupRecords.sort(compareDueThenPriority);
+    $(count).textContent = `${ordered.length} ${ordered.length === 1 ? 'RFI' : 'RFIs'}`;
+    $(list).innerHTML = ordered.map(dueWatchCard).join('') || '<p class="due-watch-empty">No RFIs</p>';
+  });
+  const undated = open.filter((record) => !validDate(record.due_date)).length;
+  $('undated-due-count').textContent = undated
+    ? `${undated} open ${undated === 1 ? 'RFI has' : 'RFIs have'} no due date.`
+    : '';
+}
+
 function chooseTimelineStart() {
   const today = localToday();
   const dates = records.map((record) => record.due_date).filter(validDate);
@@ -270,6 +303,7 @@ function render() {
     : `${open.length} ${open.length === 1 ? 'RFI' : 'RFIs'}`;
   $('reviewed-count').textContent = `${done.length} ${done.length === 1 ? 'RFI' : 'RFIs'}`;
   updateFilterButton();
+  renderDueWatch();
   renderTimeline();
 }
 
@@ -400,6 +434,8 @@ async function classify(record, button = $('classify')) {
 
 async function evaluatePending() {
   const pending = records.filter((record) => !evaluationFor(record) || evaluationFor(record).category === 'pending');
+  const failures = [];
+  let stoppedAtLimit = false;
   for (let index = 0; index < pending.length; index += 1) {
     const record = pending[index];
     say(`Jev is evaluating ${record.rfi_id} (${index + 1} of ${pending.length})…`);
@@ -410,11 +446,22 @@ async function evaluatePending() {
       persist();
       render();
     } catch (error) {
-      say(`${record.rfi_id} could not be evaluated: ${error.message}`);
-      if (/limit|429/i.test(error.message)) break;
+      const message = `${record.rfi_id} could not be evaluated: ${error.message}`;
+      failures.push(message);
+      say(message);
+      if (/limit|429/i.test(error.message)) {
+        stoppedAtLimit = true;
+        break;
+      }
     }
   }
-  say('Automatic evaluation complete.');
+  if (!failures.length) {
+    say('Automatic evaluation complete.');
+    return;
+  }
+  const outcome = stoppedAtLimit ? 'stopped at the service limit' : 'finished';
+  const count = `${failures.length} evaluation ${failures.length === 1 ? 'failure' : 'failures'}`;
+  say(`Automatic evaluation ${outcome} with ${count}. ${failures[0]}`);
 }
 
 function reorderWithinPriority(sourceId, targetId, afterTarget = false) {
@@ -445,7 +492,7 @@ document.addEventListener('click', (event) => {
     row?.focus({ preventScroll: true });
     return;
   }
-  const row = event.target.closest('.rfi-card, .done-card');
+  const row = event.target.closest('.rfi-card, .done-card, .due-watch-item');
   if (row) showDetails(row.dataset.id);
 });
 
