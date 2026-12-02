@@ -110,6 +110,7 @@ body.filters-open{overflow:hidden}
 .priority-override-label select{width:100%;max-width:320px;padding:9px;border:1px solid #ccd9e9;border-radius:6px;background:#fff;color:#254262;font-size:.8rem}
 .priority-override-label select:disabled{background:#f0f3f7;color:#718296}
 .override-indicator{display:inline-flex;align-self:flex-start;margin-top:6px;padding:4px 7px;border-radius:99px;background:#fff2d7;color:#765509;font-size:.64rem;font-weight:700;line-height:1.35}
-.rfi-card{height:auto;align-items:start;overflow:visible}
+.rfi-card{flex:0 0 auto;height:auto;align-items:start;overflow:visible}
+.done-card{flex:0 0 auto}
 .rfi-card .card-copy{display:flex;flex-direction:column;align-items:stretch;align-self:stretch}
 .rfi-card .override-indicator{max-width:100%;white-space:normal;overflow-wrap:anywhere}
