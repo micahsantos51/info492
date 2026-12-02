@@ -105,6 +105,15 @@
   <dialog id="detail" class="detail-dialog" aria-labelledby="detail-title">
     <div class="dialog-head"><div><p id="detail-id" class="detail-id"></p><h2 id="detail-title"></h2></div><button id="close" type="button">Close</button></div>
     <div id="detail-body" class="detail-body"></div>
+    <label class="priority-override-label" for="priority-override">Override Jev’s priority
+      <select id="priority-override" aria-label="Override Jev priority">
+        <option value="">Use Jev’s ranking</option>
+        <option value="high">High</option>
+        <option value="mid">Mid</option>
+        <option value="low">Low</option>
+        <option value="lacking_info">Lacking information</option>
+      </select>
+    </label>
     <label class="demo-note-label">Review notes<textarea id="note" rows="4" maxlength="3000" placeholder="Write notes for this RFI"></textarea></label>
     <label class="demo-note-label">Response<textarea id="response" rows="4" maxlength="3000" placeholder="Write a response"></textarea></label>
     <div class="demo-actions"><button id="classify" class="primary" type="button">Evaluate with Jev</button><button id="mark-reviewed" type="button">Mark reviewed</button></div>

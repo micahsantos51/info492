@@ -106,3 +106,7 @@ body.filters-open{overflow:hidden}
 .factor-flag.due-flag{background:#fff2d7;color:#765509}
 .impact-pill.due-impact{background:#fff2d7;color:#765509}
 @media(max-width:650px){.timeline-track-row{gap:6px}.timeline-track-row .timeline-shift{flex-basis:34px;width:34px;height:34px}.timeline-period-month,.timeline-period-year{padding-inline:7px}}
+.priority-override-label{display:flex;flex-direction:column;gap:6px;margin-top:17px;font-size:.7rem;font-weight:700}
+.priority-override-label select{width:100%;max-width:320px;padding:9px;border:1px solid #ccd9e9;border-radius:6px;background:#fff;color:#254262;font-size:.8rem}
+.priority-override-label select:disabled{background:#f0f3f7;color:#718296}
+.override-indicator{display:inline-flex;align-self:flex-start;margin-top:6px;padding:4px 7px;border-radius:99px;background:#fff2d7;color:#765509;font-size:.64rem;font-weight:700;line-height:1.35}
