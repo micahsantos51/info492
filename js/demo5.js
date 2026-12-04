@@ -1,4 +1,5 @@
 import { analyzeDescriptionEvidence } from './jev-evidence.js?v=20261127-timeline';
+import { selectJevFeedbackExamples } from './jev-priority.js?v=20261202-learning1';
 import { normalizeRfiRecords, validDate } from './demo3-core.js?v=20261127-timeline';
 import { workspaceApiOrigin } from './workspace-api-core.js?v=20261127-timeline';
 
@@ -388,6 +389,14 @@ function showDetails(id) {
     ${reviewedAt ? `<p class="reviewed-label">Marked reviewed ${esc(reviewedAt)}</p>` : ''}`;
   $('priority-override').value = state[id]?.priority_override || '';
   $('priority-override').disabled = !evaluation;
+  const storedExamples = Array.isArray(state._learningExamples) ? state._learningExamples : [];
+  const existingExample = storedExamples.find((example) =>
+    example?.rfi_id === id &&
+    JSON.stringify(example.input) === JSON.stringify(evaluationInput(record)) &&
+    example.corrected_category === state[id]?.priority_override,
+  );
+  $('teach-jev').hidden = !evaluation || !state[id]?.priority_override ||
+    state[id].priority_override === evaluation.category || Boolean(existingExample);
   $('note').value = state[id]?.note || '';
   $('response').value = state[id]?.response || '';
   $('classify').textContent = evaluation ? 'Reclassify with Jev' : 'Evaluate with Jev';
@@ -411,13 +420,25 @@ function evaluationInput(record) {
   return { submitted_date: record.submitted_date, due_date: record.due_date, description: record.description };
 }
 
+function feedbackExamplesFor(record) {
+  const examples = Array.isArray(state._learningExamples) ? state._learningExamples : [];
+  return selectJevFeedbackExamples(
+    evaluationInput(record),
+    examples.filter((example) => example?.rfi_id !== record.rfi_id),
+  );
+}
+
 async function classify(record, button = $('classify')) {
   if (busy) return;
   busy = true;
   button.disabled = true;
   $('detail-status').textContent = 'Jev is evaluating this RFI…';
   try {
-    const result = await api('jev/classify', { rfi_id: record.rfi_id, evaluation_input: evaluationInput(record) });
+    const result = await api('jev/classify', {
+      rfi_id: record.rfi_id,
+      evaluation_input: evaluationInput(record),
+      feedback_examples: feedbackExamplesFor(record),
+    });
     state[record.rfi_id] ??= {};
     state[record.rfi_id].evaluation = result.evaluation;
     persist();
@@ -440,7 +461,11 @@ async function evaluatePending() {
     const record = pending[index];
     say(`Jev is evaluating ${record.rfi_id} (${index + 1} of ${pending.length})…`);
     try {
-      const result = await api('jev/classify', { rfi_id: record.rfi_id, evaluation_input: evaluationInput(record) });
+      const result = await api('jev/classify', {
+        rfi_id: record.rfi_id,
+        evaluation_input: evaluationInput(record),
+        feedback_examples: feedbackExamplesFor(record),
+      });
       state[record.rfi_id] ??= {};
       state[record.rfi_id].evaluation = result.evaluation;
       persist();
@@ -611,6 +636,33 @@ $('mark-reviewed').addEventListener('click', () => {
 $('classify').addEventListener('click', () => {
   const record = records.find((item) => item.rfi_id === activeId);
   if (record) classify(record);
+});
+$('teach-jev').addEventListener('click', () => {
+  const record = records.find((item) => item.rfi_id === activeId);
+  const evaluation = record && evaluationFor(record);
+  const correction = record && state[record.rfi_id]?.priority_override;
+  if (!record || !evaluation || !['high', 'mid', 'low', 'lacking_info'].includes(correction) ||
+      correction === evaluation.category) return;
+  const examples = Array.isArray(state._learningExamples) ? state._learningExamples : [];
+  const nextExamples = examples.filter((example) =>
+    !(example?.rfi_id === record.rfi_id &&
+      JSON.stringify(example.input) === JSON.stringify(evaluationInput(record))),
+  );
+  nextExamples.push({
+    rfi_id: record.rfi_id,
+    input: evaluationInput(record),
+    predicted_category: evaluation.category,
+    corrected_category: correction,
+  });
+  state._learningExamples = nextExamples.slice(-30);
+  try {
+    persist();
+    showDetails(record.rfi_id);
+    $('detail-status').textContent = 'Reviewed correction saved in this browser. Jev will reference it when re-evaluating similar RFIs.';
+  } catch {
+    state._learningExamples = examples;
+    $('detail-status').textContent = 'Could not save this correction in the browser, so Jev will not learn from it.';
+  }
 });
 
 async function load() {

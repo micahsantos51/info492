@@ -158,7 +158,7 @@ export async function createServer({
           return json(429, { error: "Shared Jev demo limit reached. Keep your input and try later.", retry_after: reservation.retry_after });
         }
         try {
-          const evaluation = await jevPriority.classify(request.evaluation_input);
+          const evaluation = await jevPriority.classify(request.evaluation_input, request.feedback_examples);
           return json(200, { rfi_id: request.rfi_id, evaluation });
         } catch (error) {
           const status = error instanceof JevPriorityError ? error.status : 502;

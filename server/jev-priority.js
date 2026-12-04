@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import {
   buildJevPriorityRequest,
+  JEV_MAX_FEEDBACK_EXAMPLES,
+  JEV_MAX_FEEDBACK_DESCRIPTION_LENGTH,
   validateJevPriorityResponse,
 } from "../js/jev-priority.js";
 
@@ -20,9 +22,9 @@ export function validateJevPriorityRequest(body) {
     !body ||
     typeof body !== "object" ||
     Array.isArray(body) ||
-    Object.keys(body).some((key) => !["rfi_id", "evaluation_input"].includes(key))
+    Object.keys(body).some((key) => !["rfi_id", "evaluation_input", "feedback_examples"].includes(key))
   ) {
-    throw new JevPriorityError("Only rfi_id and evaluation_input are accepted.", 400);
+    throw new JevPriorityError("Only rfi_id, evaluation_input, and feedback_examples are accepted.", 400);
   }
   if (typeof body.rfi_id !== "string" || !body.rfi_id.trim() || body.rfi_id.length > 200) {
     throw new JevPriorityError("A valid RFI identifier is required.", 400);
@@ -39,9 +41,32 @@ export function validateJevPriorityRequest(body) {
       throw new JevPriorityError(`Invalid ${field} value.`, 400);
     }
   }
+  const feedbackExamples = body.feedback_examples ?? [];
+  if (!Array.isArray(feedbackExamples) || feedbackExamples.length > JEV_MAX_FEEDBACK_EXAMPLES) {
+    throw new JevPriorityError(`At most ${JEV_MAX_FEEDBACK_EXAMPLES} reviewed examples are accepted.`, 400);
+  }
+  const validatedExamples = feedbackExamples.map((example) => {
+    if (!example || typeof example !== "object" || Array.isArray(example) ||
+        Object.keys(example).some((key) => ![...inputFields, "corrected_category"].includes(key)) ||
+        !categories.has(example.corrected_category)) {
+      throw new JevPriorityError("Invalid reviewed priority example.", 400);
+    }
+    for (const field of inputFields) {
+      const value = example[field] ?? null;
+      const maxLength = field === "description" ? JEV_MAX_FEEDBACK_DESCRIPTION_LENGTH : 100;
+      if (value !== null && (typeof value !== "string" || value.length > maxLength)) {
+        throw new JevPriorityError(`Invalid reviewed example ${field} value.`, 400);
+      }
+    }
+    return Object.fromEntries([
+      ...inputFields.map((field) => [field, example[field] ?? null]),
+      ["corrected_category", example.corrected_category],
+    ]);
+  });
   return {
     rfi_id: body.rfi_id.trim(),
     evaluation_input: Object.fromEntries(inputFields.map((field) => [field, input[field] ?? null])),
+    feedback_examples: validatedExamples,
   };
 }
 
@@ -55,9 +80,9 @@ export function createJevPriorityService({
   const configured = typeof apiKey === "string" && apiKey.trim().length > 0 &&
     typeof model === "string" && /^[a-zA-Z0-9.-]+$/.test(model);
 
-  async function classify(evaluationInput) {
+  async function classify(evaluationInput, feedbackExamples = []) {
     if (!configured) throw new JevPriorityError("Jev priority classification is not configured.", 503);
-    const key = createHash("sha256").update(JSON.stringify(evaluationInput)).digest("hex");
+    const key = createHash("sha256").update(JSON.stringify({ evaluationInput, feedbackExamples })).digest("hex");
     if (cache.has(key)) return { ...(await cache.get(key)) };
     const pending = (async () => {
       let response;
@@ -68,7 +93,7 @@ export function createJevPriorityService({
             Authorization: `Bearer ${apiKey}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(buildJevPriorityRequest(evaluationInput, model)),
+          body: JSON.stringify(buildJevPriorityRequest(evaluationInput, model, feedbackExamples)),
           signal: AbortSignal.timeout(timeoutMs),
         });
       } catch {

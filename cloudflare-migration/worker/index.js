@@ -141,7 +141,7 @@ async function handle(request, env, ctx) {
           { "Retry-After": String(reservation.retry_after) },
         );
       try {
-        const evaluation = await jev.classify(validated.evaluation_input);
+        const evaluation = await jev.classify(validated.evaluation_input, validated.feedback_examples);
         return json(200, { rfi_id: validated.rfi_id, evaluation });
       } catch (error) {
         const status = error instanceof JevPriorityError ? error.status : 502;
