@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Public RFI test workspace with Jev reclassification and review notes.">
   <title>Demo 5 · RFI Test Workspace</title>
-  <link rel="stylesheet" href="css/demo5.css?v=20261202-learning1">
-  <script type="module" src="js/demo5.js?v=20261202-learning1"></script>
+  <link rel="stylesheet" href="css/demo5.css?v=20261201-deadline-lists">
+  <script type="module" src="js/demo5.js?v=20261201-deadline-lists"></script>
 </head>
 <body>
   <a class="skip" href="#today-list">Skip to RFIs</a>
@@ -19,9 +19,9 @@
     <section class="page-heading">
       <div><p class="eyebrow">DEMO 05 / TEST WORKSPACE</p><h1>RFI Review</h1><p class="subtitle">Review Jev’s priorities, inspect evidence, and update each RFI.</p></div>
     </section>
-    <p class="disclosure">This public demo uses the sample set in answerTest.json. Notes, classifications, review status, and corrections you explicitly teach Jev are saved in this browser. Approved corrections are used as examples when Jev evaluates similar RFIs in this browser.</p>
+    <p class="disclosure">This public demo uses the sample set in answerTest.json. Notes, classifications, and review status are saved in this browser.</p>
     <section class="how-it-works" aria-label="How RFI evaluations work">
-      <p><strong>All RFIs are sorted by priority, then due date.</strong> Jev evaluates cost, schedule, work, and safety/compliance evidence alongside due-date context. Impact pills mark explicit statements; a separate flag marks due dates within seven days. Open an RFI to see supporting text and reclassification controls. To improve later evaluations, choose a corrected priority and explicitly teach Jev; it will reference similar approved examples when you re-evaluate.</p>
+      <p><strong>All RFIs are sorted by priority, then due date.</strong> Jev evaluates cost, schedule, work, and safety/compliance evidence alongside due-date context. Impact pills mark explicit statements; a separate flag marks due dates within seven days. Open an RFI to see supporting text and reclassification controls.</p>
       <p>High, mid, and low priorities appear dark red, red, and light red. Reviewed RFIs appear light blue on the timeline. Choose a dot to jump to its RFI.</p>
     </section>
     <div class="status-line"><span id="connection-dot" class="status-dot offline" aria-hidden="true"></span><p id="status" role="status" aria-live="polite">Loading records…</p></div>
@@ -137,7 +137,7 @@
     </label>
     <label class="demo-note-label">Review notes<textarea id="note" rows="4" maxlength="3000" placeholder="Write notes for this RFI"></textarea></label>
     <label class="demo-note-label">Response<textarea id="response" rows="4" maxlength="3000" placeholder="Write a response"></textarea></label>
-    <div class="demo-actions"><button id="classify" class="primary" type="button">Evaluate with Jev</button><button id="teach-jev" type="button" hidden>Teach Jev this correction</button><button id="mark-reviewed" type="button">Mark reviewed</button></div>
+    <div class="demo-actions"><button id="classify" class="primary" type="button">Evaluate with Jev</button><button id="mark-reviewed" type="button">Mark reviewed</button></div>
     <p id="detail-status" class="detail-status" role="status" aria-live="polite"></p>
   </dialog>
 </body>

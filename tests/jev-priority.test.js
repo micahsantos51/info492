@@ -6,8 +6,6 @@ import {
   evaluationInputForRecord,
   JEV_PRIORITY_CATEGORIES,
   JEV_PRIORITY_INSTRUCTIONS,
-  JEV_MAX_FEEDBACK_DESCRIPTION_LENGTH,
-  selectJevFeedbackExamples,
   setJevResult,
   validateJevPriorityResponse,
 } from "../js/jev-priority.js";
@@ -60,27 +58,6 @@ test("one Jev Choice question sends only the three specified evidence fields", a
   assert.equal(request.state.description, input.description);
 });
 
-test("reviewed corrections are selected by relevance and passed as reference examples", () => {
-  const examples = [
-    { input: { submitted_date: null, due_date: null, description: "Routine title block wording confirmation." }, corrected_category: "low" },
-    { input: { submitted_date: "2026-01-02", due_date: null, description: "Crew stopped because the sleeve location is unclear." }, corrected_category: "high" },
-    { input: { submitted_date: null, due_date: null, description: "Unrelated paint sample approval." }, corrected_category: "mid" },
-  ];
-  const selected = selectJevFeedbackExamples(
-    { description: "Crew cannot proceed until the sleeve location is clarified." },
-    examples,
-  );
-  assert.deepEqual(selected.map((example) => example.corrected_category), ["high"]);
-  const request = buildJevPriorityRequest(
-    cases[0][1],
-    "jev-latest",
-    selected,
-  );
-  assert.equal(request.state.reviewed_examples[0].corrected_priority, "high");
-  assert.match(request.questions.priority.instructions, /human-confirmed reference cases/);
-  assert.deepEqual(Object.keys(request.state).slice(0, 3), ["submitted_date", "due_date", "description"]);
-});
-
 test("priority rubric fixtures are passed unchanged to mocked Jev without model-quality claims", async () => {
   const observed = [];
   for (const [name, input, expected] of cases) {
@@ -131,32 +108,6 @@ test("request validation keeps the identifier outside evaluator inputs", () => {
   });
   assert.equal(parsed.rfi_id, "RFI-123");
   assert.deepEqual(Object.keys(parsed.evaluation_input), ["submitted_date", "due_date", "description"]);
-  assert.deepEqual(parsed.feedback_examples, []);
-  const withFeedback = validateJevPriorityRequest({
-    rfi_id: "RFI-123",
-    evaluation_input: cases[0][1],
-    feedback_examples: [{ ...cases[1][1], corrected_category: "high" }],
-  });
-  assert.equal(withFeedback.feedback_examples[0].corrected_category, "high");
-  assert.throws(() => validateJevPriorityRequest({
-    rfi_id: "RFI-123",
-    evaluation_input: cases[0][1],
-    feedback_examples: [{ ...cases[1][1], corrected_category: "urgent" }],
-  }), /invalid reviewed priority example/i);
-  assert.throws(() => validateJevPriorityRequest({
-    rfi_id: "RFI-123",
-    evaluation_input: cases[0][1],
-    feedback_examples: Array(6).fill({ ...cases[1][1], corrected_category: "high" }),
-  }), /at most 5 reviewed examples/i);
-  assert.throws(() => validateJevPriorityRequest({
-    rfi_id: "RFI-123",
-    evaluation_input: cases[0][1],
-    feedback_examples: [{
-      ...cases[1][1],
-      description: "x".repeat(JEV_MAX_FEEDBACK_DESCRIPTION_LENGTH + 1),
-      corrected_category: "high",
-    }],
-  }), /invalid reviewed example description/i);
   assert.throws(() => validateJevPriorityRequest({ rfi_id: "RFI-123", evaluation_input: { ...cases[0][1], status: "open" } }), /only submitted_date/i);
   assert.throws(() => validateJevPriorityRequest({ rfi_id: "RFI-123", evaluation_input: cases[0][1], package: "E320" }), /only rfi_id/i);
 });
@@ -174,24 +125,6 @@ test("unchanged three-field inputs share a cached Jev result", async () => {
   assert.equal(calls, 1);
 });
 
-test("Jev receives reviewed examples and caches separately when feedback changes", async () => {
-  const requests = [];
-  const service = createJevPriorityService({
-    apiKey: "fixture-key",
-    fetchImpl: async (_url, options) => {
-      requests.push(JSON.parse(options.body));
-      return mockChoice("high", 0.8);
-    },
-  });
-  const input = cases[0][1];
-  const example = { ...cases[1][1], corrected_category: "high" };
-  await service.classify(input, [example]);
-  await service.classify(input, []);
-  assert.equal(requests.length, 2);
-  assert.equal(requests[0].state.reviewed_examples[0].corrected_priority, "high");
-  assert.equal(requests[1].state.reviewed_examples, undefined);
-});
-
 test("record ID stays in the app envelope and each API result is associated with that RFI", async (t) => {
   let jevBody;
   const env = { JEV_API_KEY: "fixture-jev-key", JEV_MODEL: "jev-latest", DEMO2_ACCESS_TOKEN: "t".repeat(40) };
@@ -206,11 +139,7 @@ test("record ID stays in the app envelope and each API result is associated with
   const response = await fetch(origin + "/api/jev/classify", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.DEMO2_ACCESS_TOKEN}` },
-    body: JSON.stringify({
-      rfi_id: "RFI-77",
-      evaluation_input: cases[7][1],
-      feedback_examples: [{ ...cases[0][1], corrected_category: "high" }],
-    }),
+    body: JSON.stringify({ rfi_id: "RFI-77", evaluation_input: cases[7][1] }),
   });
   const payload = await response.json();
   assert.equal(response.status, 200);
@@ -218,8 +147,7 @@ test("record ID stays in the app envelope and each API result is associated with
   assert.deepEqual(payload.evaluation, { category: "high", confidence: 0.91 });
   assert.deepEqual(Object.keys(payload.evaluation), ["category", "confidence"]);
   assert.ok(!JSON.stringify(jevBody).includes("RFI-77"));
-  assert.deepEqual(Object.keys(jevBody.state).slice(0, 3), ["submitted_date", "due_date", "description"]);
-  assert.equal(jevBody.state.reviewed_examples[0].corrected_priority, "high");
+  assert.deepEqual(Object.keys(jevBody.state), ["submitted_date", "due_date", "description"]);
 });
 
 test("public classification endpoint needs no visitor token and keeps API failures distinct", async (t) => {
