@@ -90,7 +90,15 @@ const detail = document.getElementById("rfi-detail");
 const status = document.getElementById("queue-status");
 function renderDetail() {
   const item = requests.find((request) => request.id === selectedId);
-  detail.innerHTML = `<p class="eyebrow">WHY THIS REQUEST?</p><p class="detail-id">RFI / ${item.id} · ${item.trade.toUpperCase()}</p><h3 id="detail-title">${item.title}</h3><span class="row-risk detail-risk risk-${item.risk}">${item.risk.toUpperCase()} RISK SIGNAL</span><p class="detail-description">${item.description}</p><div class="detail-reason"><span>ILLUSTRATIVE REASONING</span><p>${item.reason}</p></div><p class="detail-action">Suggested next step: ${item.action}</p>`;
+  detail.innerHTML = `
+    <div class="detail-meta">
+      <p class="detail-id">RFI ${item.id} · ${item.trade}</p>
+      <span class="row-risk risk-${item.risk}">${item.risk} priority</span>
+    </div>
+    <h2 id="detail-title">${item.title}</h2>
+    <p class="detail-description">${item.description}</p>
+    <div class="detail-reason"><h3>Why review it?</h3><p>${item.reason}</p></div>
+    <div class="detail-action"><h3>Next step</h3><p>${item.action}</p></div>`;
 }
 function renderQueue(animate = false) {
   const ordered = [...requests].sort((a, b) =>
@@ -114,6 +122,11 @@ list.addEventListener("click", (event) => {
     row.setAttribute("aria-pressed", String(selected));
   });
   renderDetail();
+  const picker = list.closest("details");
+  if (picker?.open) {
+    picker.open = false;
+    picker.querySelector("summary").focus();
+  }
   status.textContent = `Selected RFI ${selectedId}. ${requests.find((item) => item.id === selectedId).reason}`;
 });
 document.querySelectorAll("[data-sort]").forEach((button) =>
