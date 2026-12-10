@@ -15,7 +15,7 @@
       <a href="#top" class="brand" aria-label="JEV home">JEV<span class="brand-divider" aria-hidden="true"></span><span class="brand-detail">RFI review</span></a>
       <nav aria-label="Main navigation">
         <a class="section-link" href="#research">How it works</a>
-        <a class="section-link" href="#experiments">What we tested</a>
+        <a class="section-link" href="#experiments">Priority guidance</a>
         <a class="nav-action" href="demo5.html">Open workspace <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -26,12 +26,12 @@
         <div class="hero-copy">
           <p class="kicker">For general contractors</p>
           <h1 id="hero-title">Which RFI should you review <em>first today?</em></h1>
-          <p class="intro">A request for information (RFI) might be due tomorrow while another is holding up work today. JEV puts the suggested priority, the due date and the wording behind each flag in one review queue.</p>
+          <p class="intro">A due-date list puts tomorrow’s paint question ahead of Friday’s drawing conflict, even if a crew is waiting on the drawing.</p>
+          <p class="intro"><strong>JEV suggests which requests for information (RFIs) to review first and shows any recorded due dates.</strong> Read the flagged wording to decide whether the drawing needs attention first.</p>
           <div class="actions">
             <a class="primary" href="demo5.html">Try the RFI workspace <span aria-hidden="true">↗</span></a>
             <a class="text-link" href="#research">Walk through one RFI <span aria-hidden="true">↓</span></a>
           </div>
-          <p class="usage">The workspace opens with sample records. Review notes and priority changes are saved in this browser.</p>
         </div>
         <aside class="preview" id="prototype" aria-label="Interactive fictional RFI example">
           <div class="preview-bar"><strong>RFI preview</strong><span>Fictional example</span></div>
@@ -57,26 +57,25 @@
     </section>
     <section class="wrap workflow" id="research" aria-labelledby="workflow-title">
       <h2 id="workflow-title">Review one RFI</h2>
-      <p class="section-intro">In our stakeholder interview, a practitioner described weighing the needed-by date against the work waiting on an answer. Try that decision in the sample workspace.</p>
+      <p class="section-intro">Take one request from the sample queue. Would you keep its rating if you were planning tomorrow’s work?</p>
       <ol class="steps">
-        <li><h3>Pick a request</h3><p>Open the RFI List and choose a request. Compare its suggested priority with its due date. You can also sort by due date alone.</p></li>
-        <li><h3>Check the evidence</h3><p>Open <strong>Impact flags &amp; evidence</strong>. Read the passages flagged for cost, schedule, work or safety. Decide whether the description supports the suggested priority.</p></li>
-        <li><h3>Make the call</h3><p>Keep the rating or use <strong>Override Jev’s priority</strong> after evaluation. Add a note about your decision, then select <strong>Mark reviewed</strong>.</p></li>
+        <li><h3>Pick a request</h3><p>Open the RFI List. Compare the first request in priority order with the first one under <strong>Due date only</strong>.</p></li>
+        <li><h3>Read the source</h3><p>Open <strong>Impact flags &amp; evidence</strong>. Read any quoted passages and ask what would happen on site if the answer waited another day.</p></li>
+        <li><h3>Make the call</h3><p>You can change a suggested priority, add a note and mark the RFI reviewed in this browser.</p></li>
       </ol>
     </section>
     <section id="experiments" class="evaluation" aria-labelledby="evidence-title">
       <div class="wrap evaluation-inner">
-        <div class="result">
-          <p class="kicker">Demo 4 evaluation</p>
-          <p class="count">7 <span>of</span> 10</p>
-          <p>RFI ratings matched our team’s answer key.</p>
-        </div>
         <div class="evidence-copy">
-          <h2 id="evidence-title">What we tested</h2>
-          <p>We used the first ten real project RFIs from our answer key that were available in the demo. We compared JEV’s suggested priorities with our team’s ratings using the request text. Drawings were outside the test.</p>
-          <p>Cost savings, review speed and accuracy on a new project remain unmeasured. The reviewer makes the final priority decision.</p>
-          <a class="text-link" href="https://github.com/micahsantos51/info492/blob/main/docs/CLAIMS.md">Read the evidence and limitations <span aria-hidden="true">↗</span></a>
+          <h2 id="evidence-title">See what’s behind a flag</h2>
+          <p>JEV flags passages about cost, schedule, work and safety in the RFI description. Use the original wording and what you know about the site to decide whether the request should move up.</p>
         </div>
+        <aside class="result" aria-label="Evidence for priority suggestions">
+          <h3>How the ratings held up</h3>
+          <p>In a text-only test, JEV matched our team’s priority rating on 7 of 10 real RFIs.</p>
+          <p>The test measured agreement. Review time and cost savings remain unmeasured.</p>
+          <a class="text-link" href="https://github.com/micahsantos51/info492/blob/main/docs/CLAIMS.md">See the test and its limits <span aria-hidden="true">↗</span></a>
+        </aside>
       </div>
     </section>
   </main>
