@@ -28,7 +28,9 @@ function localToday() {
 
 function say(message) { $('status').textContent = message; }
 function evaluationFor(record) { return state[record.rfi_id]?.evaluation; }
-function categoryFor(record) { return record ? evaluationFor(record)?.category || 'pending' : 'pending'; }
+function overrideFor(record) { const value = record ? state[record.rfi_id]?.priority_override : ''; return ['high', 'mid', 'low', 'lacking_info'].includes(value) ? value : ''; }
+function categoryFor(record) { return record ? overrideFor(record) || evaluationFor(record)?.category || 'pending' : 'pending'; }
+function originalCategoryFor(record) { return evaluationFor(record)?.category || 'pending'; }
 function dateOrdinal(date) { return validDate(date) ? Date.parse(`${date}T00:00:00Z`) : Number.POSITIVE_INFINITY; }
 function dueLabel(record) { return record.due_date ? `Due ${record.due_date}` : 'Due date not provided'; }
 function dueIsPast(record) { return validDate(record.due_date) && record.due_date < localToday(); }
@@ -62,18 +64,53 @@ function compareRecords(a, b, sortMode = 'priority') {
 
 function card(record, reviewed = false) {
   const category = categoryFor(record);
+  const override = overrideFor(record);
+  const originalCategory = originalCategoryFor(record);
   const completedClass = reviewed ? 'reviewed' : category;
   const priority = reviewed ? 'Reviewed' : priorityText(category);
   const dueClass = !record.due_date ? 'no-date' : dueIsPast(record) ? 'overdue' : '';
   const meta = `<span class="due-pill ${dueClass}">${esc(dueLabel(record))}</span><span class="priority-pill ${esc(completedClass)}"><i class="priority-dot ${esc(completedClass)}"></i>${esc(priority)}</span>`;
   if (reviewed) {
     return `<button class="done-card${highlightedId === record.rfi_id ? ' is-highlighted' : ''}" type="button" data-id="${esc(record.rfi_id)}" aria-label="Open reviewed RFI ${esc(record.rfi_id)}">
-      <span class="done-copy"><span class="done-title">${esc(record.title)}</span><span class="done-meta"><span class="due-text">${esc(dueLabel(record))}</span><span class="priority-pill ${esc(category)} done-priority"><i class="priority-dot ${esc(category)}"></i>${esc(priorityText(category))}</span></span></span>
+      <span class="done-copy"><span class="done-title">${esc(record.title)}</span><span class="done-meta"><span class="due-text">${esc(dueLabel(record))}</span><span class="priority-pill ${esc(category)} done-priority"><i class="priority-dot ${esc(category)}"></i>${esc(priorityText(category))}</span></span>${override ? `<span class="override-indicator">User override · Jev: ${esc(priorityText(originalCategory))}</span>` : ''}</span>
     </button>`;
   }
   return `<button class="rfi-card${highlightedId === record.rfi_id ? ' is-highlighted' : ''}" type="button" draggable="true" data-id="${esc(record.rfi_id)}" aria-label="Open RFI ${esc(record.rfi_id)} details. ${esc(priority)} priority. ${esc(dueLabel(record))}">
-    <span class="grip" aria-hidden="true">⠿</span><span class="card-copy"><span class="card-id">${esc(record.rfi_id)}</span><span class="card-title">${esc(record.title)}</span><span class="card-meta">${meta}</span><span class="factor-flags">${flaggedPills(record)}</span></span>
+    <span class="grip" aria-hidden="true">⠿</span><span class="card-copy"><span class="card-id">${esc(record.rfi_id)}</span><span class="card-title">${esc(record.title)}</span><span class="card-meta">${meta}</span>${override ? `<span class="override-indicator">User override · Jev: ${esc(priorityText(originalCategory))}</span>` : ''}<span class="factor-flags">${flaggedPills(record)}</span></span>
   </button>`;
+}
+
+function dueWatchCard(record) {
+  const category = categoryFor(record);
+  return `<button class="due-watch-item" type="button" data-id="${esc(record.rfi_id)}" aria-label="Open RFI ${esc(record.rfi_id)} details, due ${esc(record.due_date)}, ${esc(priorityText(category))} priority">
+    <span class="due-watch-id">${esc(record.rfi_id)}</span>
+    <span class="due-watch-title">${esc(record.title)}</span>
+    <span class="due-watch-meta"><span class="due-text">${esc(dueLabel(record))}</span><span class="priority-pill ${esc(category)}"><i class="priority-dot ${esc(category)}"></i>${esc(priorityText(category))}</span></span>
+  </button>`;
+}
+
+function renderDueWatch() {
+  const today = localToday();
+  const open = records.filter((record) => !state[record.rfi_id]?.reviewed_at);
+  const datedOpen = open.filter((record) => validDate(record.due_date));
+  const compareDueThenPriority = (a, b) =>
+    dateOrdinal(a.due_date) - dateOrdinal(b.due_date) ||
+    (priorityRank[categoryFor(a)] ?? 4) - (priorityRank[categoryFor(b)] ?? 4) ||
+    a.rfi_id.localeCompare(b.rfi_id);
+  const groups = [
+    { list: 'overdue-list', count: 'overdue-count', records: datedOpen.filter((record) => record.due_date < today) },
+    { list: 'due-today-list', count: 'due-today-count', records: datedOpen.filter((record) => record.due_date === today) },
+    { list: 'upcoming-list', count: 'upcoming-count', records: datedOpen.filter((record) => record.due_date > today) },
+  ];
+  groups.forEach(({ list, count, records: groupRecords }) => {
+    const ordered = groupRecords.sort(compareDueThenPriority);
+    $(count).textContent = `${ordered.length} ${ordered.length === 1 ? 'RFI' : 'RFIs'}`;
+    $(list).innerHTML = ordered.map(dueWatchCard).join('') || '<p class="due-watch-empty">No RFIs</p>';
+  });
+  const undated = open.filter((record) => !validDate(record.due_date)).length;
+  $('undated-due-count').textContent = undated
+    ? `${undated} open ${undated === 1 ? 'RFI has' : 'RFIs have'} no due date.`
+    : '';
 }
 
 function chooseTimelineStart() {
@@ -250,6 +287,7 @@ function render() {
     : `${open.length} ${open.length === 1 ? 'RFI' : 'RFIs'}`;
   $('reviewed-count').textContent = `${done.length} ${done.length === 1 ? 'RFI' : 'RFIs'}`;
   updateFilterButton();
+  renderDueWatch();
   renderTimeline();
 }
 
@@ -323,7 +361,8 @@ function showDetails(id) {
   $('detail-id').textContent = record.rfi_id;
   $('detail-title').textContent = record.title;
   $('detail-body').innerHTML = `
-    <div class="detail-field"><span class="field-label">Priority</span><span class="priority-pill ${esc(reviewedAt ? 'reviewed' : categoryFor(record))}"><i class="priority-dot ${esc(reviewedAt ? 'reviewed' : categoryFor(record))}"></i>${esc(reviewedAt ? 'Reviewed' : priorityText(categoryFor(record)))}</span></div>
+    <div class="detail-field"><span class="field-label">Current priority</span><span class="priority-pill ${esc(reviewedAt ? 'reviewed' : categoryFor(record))}"><i class="priority-dot ${esc(reviewedAt ? 'reviewed' : categoryFor(record))}"></i>${esc(reviewedAt ? 'Reviewed' : priorityText(categoryFor(record)))}</span>${overrideFor(record) ? '<span class="override-indicator">User override</span>' : ''}</div>
+    <div class="detail-field"><span class="field-label">Original Jev ranking</span><span class="detail-value">${esc(priorityText(originalCategoryFor(record)))}${evaluation?.confidence != null ? ` · ${Math.round(evaluation.confidence * 100)}% confidence` : ''}</span></div>
     <div class="detail-field"><span class="field-label">Due date</span><span class="due-pill ${dueIsPast(record) ? 'overdue' : ''}">${esc(record.due_date || 'Not provided')}</span></div>
     <div class="detail-field"><span class="field-label">Submitted</span><span class="detail-value">${esc(record.submitted_date || 'Not provided')}</span></div>
     <div class="detail-field"><span class="field-label">Project</span><span class="detail-value">${esc(record.package_id || 'Not provided')}</span></div>
@@ -331,6 +370,8 @@ function showDetails(id) {
     <div class="detail-field"><span class="field-label">RFI description</span><span class="detail-value">${esc(record.description)}</span></div>
     <div class="detail-field"><span class="field-label">Sender contact</span><span class="detail-value">${esc(record.sender_name || record.assigned_reviewer || 'Not provided')}${record.sender_email ? ` · <a href="mailto:${esc(record.sender_email)}">${esc(record.sender_email)}</a>` : ''}${record.sender_phone ? ` · ${esc(record.sender_phone)}` : ''}</span></div>
     ${reviewedAt ? `<p class="reviewed-label">Marked reviewed ${esc(reviewedAt)}</p>` : ''}`;
+  $('priority-override').value = state[id]?.priority_override || '';
+  $('priority-override').disabled = !evaluation;
   $('note').value = state[id]?.note || '';
   $('response').value = state[id]?.response || '';
   $('classify').textContent = evaluation ? 'Reclassify with Jev' : 'Evaluate with Jev';
@@ -377,6 +418,8 @@ async function classify(record, button = $('classify')) {
 
 async function evaluatePending() {
   const pending = records.filter((record) => !evaluationFor(record) || evaluationFor(record).category === 'pending');
+  const failures = [];
+  let stoppedAtLimit = false;
   for (let index = 0; index < pending.length; index += 1) {
     const record = pending[index];
     say(`Jev is evaluating ${record.rfi_id} (${index + 1} of ${pending.length})…`);
@@ -387,11 +430,22 @@ async function evaluatePending() {
       persist();
       render();
     } catch (error) {
-      say(`${record.rfi_id} could not be evaluated: ${error.message}`);
-      if (/limit|429/i.test(error.message)) break;
+      const message = `${record.rfi_id} could not be evaluated: ${error.message}`;
+      failures.push(message);
+      say(message);
+      if (/limit|429/i.test(error.message)) {
+        stoppedAtLimit = true;
+        break;
+      }
     }
   }
-  say('Automatic evaluation complete.');
+  if (!failures.length) {
+    say('Automatic evaluation complete.');
+    return;
+  }
+  const outcome = stoppedAtLimit ? 'stopped at the service limit' : 'finished';
+  const count = `${failures.length} evaluation ${failures.length === 1 ? 'failure' : 'failures'}`;
+  say(`Automatic evaluation ${outcome} with ${count}. ${failures[0]}`);
 }
 
 function reorderWithinPriority(sourceId, targetId, afterTarget = false) {
@@ -422,7 +476,7 @@ document.addEventListener('click', (event) => {
     row?.focus({ preventScroll: true });
     return;
   }
-  const row = event.target.closest('.rfi-card, .done-card');
+  const row = event.target.closest('.rfi-card, .done-card, .due-watch-item');
   if (row) showDetails(row.dataset.id);
 });
 
@@ -477,6 +531,34 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && $('open-filters').getAttribute('aria-expanded') === 'true') closeFilters();
 });
 $('close').addEventListener('click', () => $('detail').close());
+$('priority-override').addEventListener('change', () => {
+  if (!activeId) return;
+  const id = activeId;
+  const record = records.find((item) => item.rfi_id === id);
+  if (!record) return;
+  const previous = state[id]?.priority_override;
+  const selected = $('priority-override').value;
+  const original = originalCategoryFor(record);
+  const next = selected === original ? '' : selected;
+  state[id] ??= {};
+  if (next) state[id].priority_override = next;
+  else delete state[id].priority_override;
+  try {
+    persist();
+    render();
+    showDetails(id);
+    $('detail-status').textContent = next
+      ? `Your override is saved in this browser. Jev's original ranking was ${priorityText(original)}.`
+      : selected
+        ? 'That matches Jev’s original ranking, so no override is needed.'
+        : 'Using Jev’s original ranking again.';
+  } catch {
+    if (previous) state[id].priority_override = previous;
+    else delete state[id].priority_override;
+    showDetails(id);
+    $('detail-status').textContent = 'Could not save the priority override in this browser.';
+  }
+});
 $('detail').addEventListener('click', (event) => {
   const bounds = $('detail').getBoundingClientRect();
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) $('detail').close();

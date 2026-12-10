@@ -162,7 +162,7 @@ Development mode now displays provisional working P0/P1/P2 for incomplete cases,
 
 ## RFI Review and Demo 5
 
-Open [RFI Review](demo3.html) without signing in. The page evaluates RFIs from `answerTest.json` automatically, then sorts by priority and due date within each level. Selecting a card opens priority, evidence excerpts, description and sender contact fields when present. Marking an item reviewed moves it to the reviewed section. Open [Demo 5](demo5.html) to test reclassification, notes and review tracking against the same public sample set.
+Open [RFI Review](demo3.html) without signing in. The page evaluates RFIs from `answerTest.json` automatically, then sorts by priority and due date within each level. Selecting a card opens priority, evidence excerpts, description and sender contact fields when present. Marking an item reviewed moves it to the reviewed section. Open [Demo 5](demo5.html) to test reclassification, user priority overrides (with Jev’s original ranking shown), notes and review tracking against the same public sample set.
 
 - [RFI Review page](demo3.html) · [Public Demo 5](demo5.html) · [Styles](css/demo3.css) · [Review UI](js/demo3.js) · [Evidence indicators](js/jev-evidence.js)
 - The review state and classification results are saved in the browser. Sender contact fields are displayed when present in the source data.

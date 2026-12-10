@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Public RFI test workspace with Jev reclassification and review notes.">
   <title>Demo 5 · RFI Test Workspace</title>
-  <link rel="stylesheet" href="css/demo5.css?v=20261127-timeline">
-  <script type="module" src="js/demo5.js?v=20261127-timeline"></script>
+  <link rel="stylesheet" href="css/demo5.css?v=20261201-deadline-lists">
+  <script type="module" src="js/demo5.js?v=20261201-deadline-lists"></script>
 </head>
 <body>
   <a class="skip" href="#today-list">Skip to RFIs</a>
@@ -47,6 +47,27 @@
         <button id="timeline-next" class="timeline-shift" type="button" aria-label="Scroll timeline right" title="Scroll timeline right">›</button>
       </div>
       <p id="timeline-note" class="timeline-note"></p>
+    </section>
+
+    <section class="due-watch" aria-labelledby="due-watch-title">
+      <div class="due-watch-heading">
+        <div><h2 id="due-watch-title">Due date watch</h2><p>Open RFIs, independent of the timeline range and list filters. Upcoming includes all future due dates.</p></div>
+        <p id="undated-due-count" class="undated-due-count"></p>
+      </div>
+      <div class="due-watch-groups">
+        <section class="due-watch-group overdue-group" aria-labelledby="overdue-title">
+          <h3 id="overdue-title">Overdue <span id="overdue-count" class="count">0 RFIs</span></h3>
+          <div id="overdue-list" class="due-watch-list" aria-label="Overdue open RFIs"></div>
+        </section>
+        <section class="due-watch-group today-group" aria-labelledby="due-today-title">
+          <h3 id="due-today-title">Due today <span id="due-today-count" class="count">0 RFIs</span></h3>
+          <div id="due-today-list" class="due-watch-list" aria-label="Open RFIs due today"></div>
+        </section>
+        <section class="due-watch-group upcoming-group" aria-labelledby="upcoming-title">
+          <h3 id="upcoming-title">Upcoming <span id="upcoming-count" class="count">0 RFIs</span></h3>
+          <div id="upcoming-list" class="due-watch-list" aria-label="Upcoming open RFIs"></div>
+        </section>
+      </div>
     </section>
 
     <div class="board">
@@ -105,6 +126,15 @@
   <dialog id="detail" class="detail-dialog" aria-labelledby="detail-title">
     <div class="dialog-head"><div><p id="detail-id" class="detail-id"></p><h2 id="detail-title"></h2></div><button id="close" type="button">Close</button></div>
     <div id="detail-body" class="detail-body"></div>
+    <label class="priority-override-label" for="priority-override">Override Jev’s priority
+      <select id="priority-override" aria-label="Override Jev priority">
+        <option value="">Use Jev’s ranking</option>
+        <option value="high">High</option>
+        <option value="mid">Mid</option>
+        <option value="low">Low</option>
+        <option value="lacking_info">Lacking information</option>
+      </select>
+    </label>
     <label class="demo-note-label">Review notes<textarea id="note" rows="4" maxlength="3000" placeholder="Write notes for this RFI"></textarea></label>
     <label class="demo-note-label">Response<textarea id="response" rows="4" maxlength="3000" placeholder="Write a response"></textarea></label>
     <div class="demo-actions"><button id="classify" class="primary" type="button">Evaluate with Jev</button><button id="mark-reviewed" type="button">Mark reviewed</button></div>
