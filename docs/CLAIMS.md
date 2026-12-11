@@ -1,4 +1,9 @@
-| Claim | Where it appears | Experiment that supports it | Sample size | What it does not cover |
-|---|---|---|---|---|
-| 70% accuracy rate when it comes to evaluating RFI priority as low, medium, or high | Landing page metrics | Demo 3 and 4 (comparison against a human evaluated set) | 10 RFIs excluding image data | RFI image data |
-| Categorizes RFIs based on relevant impact flags (cost, schedule, safety, work) | Landing page subheader | Demo 4 and 5 (visual flags of detected impacts) | 12 RFIs excluding image data | RFI image data |
+# JEV claims
+
+| Claim, worded exactly as it appears | Where it appears | Experiment that supports it | Sample size | What it does not cover |
+| --- | --- | --- | --- | --- |
+| JEV suggests which requests for information (RFIs) to review first and shows any recorded due dates. | Landing page, introduction | [Demo 5 queue](../js/demo5.js), compare priority order with due-date order | 14 sample RFIs with fixed test ratings | Checks ordering and date display. Missing dates stay unknown. |
+| JEV flags passages about cost, schedule, work and safety in the RFI description. | Landing page, “See what’s behind a flag” | [Demo 4–5 text flag check](https://github.com/micahsantos51/info492/blob/efc799353bd8b677e7ace1b8fe67d03150c7bc7f/docs/CLAIMS.md) and [excerpt tests](../tests/jev-evidence.test.js) | 12 text-only RFIs in the team check | A mention can include “no cost impact.” Drawings and actual impacts were outside the check. |
+| You can change a suggested priority, add a note and mark the RFI reviewed in this browser. | Landing page, “Make the call” | [Demo 5 review workflow](../js/demo5.js), change a rating and reload | 1 evaluated sample RFI | Same browser only. Shared team edits were outside the check. |
+| In a text-only test, JEV matched our team’s priority rating on 7 of 10 real RFIs. | Landing page, “How the ratings held up” | [Demo 4 priority comparison](https://docs.google.com/document/d/1DtZcle9EkVuVeR8Sq29ZWV9f7MnqZ_dMiSB-OrAZP_Q/edit?tab=t.qfggh2x69e3m) | First 10 available RFIs from the team key | In-house labels, no per-case run export. New-project accuracy, review time and savings were unmeasured. |
+| Choose a request to see its preset rating and reasoning. | Landing page, example queue | [Preview selection and sorting](../js/main.js) | 6 fictional RFIs | Preset examples only. |
